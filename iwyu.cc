@@ -3530,8 +3530,13 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
   }
 
   set<const Type*> GetProvidedTypeComponents(const Type* type) const {
-    set<const Type*> res;
     const Type* desugared_until_typedef_or_tpl = Desugar(type);
+    if (const set<const Type*>* cached =
+            FindInMap(&provided_type_components_cache_,
+                      desugared_until_typedef_or_tpl)) {
+      return *cached;
+    }
+    set<const Type*> res;
     if (const auto* typedef_type =
             dyn_cast_or_null<TypedefType>(desugared_until_typedef_or_tpl)) {
       const TypedefNameDecl* decl = typedef_type->getDecl();
@@ -3548,6 +3553,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     InsertAllInto(static_cast<const Derived*>(this)->GetProvidedByTplArg(
                       desugared_until_typedef_or_tpl),
                   &res);
+    provided_type_components_cache_.emplace(desugared_until_typedef_or_tpl, res);
     return res;
   }
 
@@ -3935,6 +3941,11 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     }
     return false;
   }
+
+  // Nested aliases reach the same components through exponentially many paths,
+  // so retain completed results for the lifetime of this TU's visitor. Keep
+  // each visitor's entries separate: GetProvidedByTplArg differs by Derived.
+  mutable map<const Type*, set<const Type*>> provided_type_components_cache_;
 
   // Do not add any variables here!  If you do, they will not be shared
   // between the normal iwyu ast visitor and the
@@ -6079,33 +6090,6 @@ class IwyuAstConsumer
     }
   }
 
-  set<const Type*> GetProvidedTypeComponents(const Type* type) const {
-    const Type* desugared_until_typedef_or_tpl = Desugar(type);
-    if (const set<const Type*>* cached =
-            FindInMap(&provided_type_components_cache_,
-                      desugared_until_typedef_or_tpl)) {
-      return *cached;
-    }
-    set<const Type*> res;
-    if (const auto* typedef_type =
-            dyn_cast_or_null<TypedefType>(desugared_until_typedef_or_tpl)) {
-      const TypedefNameDecl* decl = typedef_type->getDecl();
-      res = GetProvidedTypes(decl->getUnderlyingType().getTypePtr(),
-                             GetLocation(decl));
-    } else if (const auto* tpl_spec =
-                   dyn_cast_or_null<TemplateSpecializationType>(
-                       desugared_until_typedef_or_tpl)) {
-      if (const TypeAliasTemplateDecl* decl =
-              GetAsTypeAliasTemplateDecl(tpl_spec)) {
-        res = GetAliasTemplateProvidedTypes(tpl_spec, decl);
-      }
-    }
-    InsertAllInto(GetProvidedByTplArg(desugared_until_typedef_or_tpl), &res);
-    provided_type_components_cache_.insert_or_assign(
-        desugared_until_typedef_or_tpl, res);
-    return res;
-  }
-
   void CollectProvidedByDefaultTplArg(SourceLocation template_loc,
                                       TemplateInstantiationData* data) const {
     // Only declarations in headers can provide. In source files, it is already
@@ -6255,14 +6239,6 @@ class IwyuAstConsumer
 
   // Class we call to handle instantiated template functions and classes.
   InstantiatedTemplateVisitor instantiated_template_visitor_;
-
-  // Provided types of a template specialization include those of the
-  // components of its arguments, which in turn include those of their
-  // arguments, and so on. With nested aliases, the same component is reached
-  // along exponentially many paths, so share completed results across the
-  // translation unit. The consumer owns the cache to keep its raw type keys
-  // tied to the AST they belong to.
-  mutable map<const Type*, set<const Type*>> provided_type_components_cache_;
 };  // class IwyuAstConsumer
 
 // IWYU frontend action impl.
