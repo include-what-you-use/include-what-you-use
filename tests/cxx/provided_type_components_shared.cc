@@ -7,7 +7,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// IWYU_ARGS: -I . -std=c++11
+// IWYU_ARGS: -I .
 
 #include "tests/cxx/provided_type_components_shared-aliases.h"
 
