@@ -2632,6 +2632,10 @@ class Baz;
 
     Without a #define after it, the file keeps the old placement, rather
     than getting a forward-declare after the '#ifdef', inside the class.
+
+    NOTE: the expected placement, after the trailing #include, is not the
+    desired one: the forward-declare is useless there.  It is the old,
+    safe placement, kept until fix_includes can tell where to insert.
     """
     infile = """\
 #ifdef __linux__
@@ -2664,6 +2668,10 @@ class Baz;
     #pragma once makes it a header, but the whole-file #ifdef still must
     not be skipped like a header guard: that would put the forward-declare
     between 'template <typename T>' and 'class Foo'.
+
+    NOTE: the expected placement, after the trailing #include, is not the
+    desired one: the forward-declare is useless there.  It is the old,
+    safe placement, kept until fix_includes can tell where to insert.
     """
     infile = """\
 #pragma once
@@ -2693,7 +2701,12 @@ class Baz;
     self.ProcessAndTest(iwyu_output)
 
   def testAddForwardDeclareWithGuardDefineNotOnNextLine(self):
-    """Tests a forward-declare never goes between #ifndef and its #define."""
+    """Tests a forward-declare never goes between #ifndef and its #define.
+
+    NOTE: the expected placement, after the trailing #include, is not the
+    desired one: the forward-declare is useless there.  It is the old,
+    safe placement, kept until fix_includes can tell where to insert.
+    """
     infile = """\
 #ifndef FOO_H_
 #pragma once
