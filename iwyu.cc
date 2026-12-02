@@ -3530,8 +3530,13 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
   }
 
   set<const Type*> GetProvidedTypeComponents(const Type* type) const {
-    set<const Type*> res;
     const Type* desugared_until_typedef_or_tpl = Desugar(type);
+    if (const set<const Type*>* cached =
+            FindInMap(&provided_type_components_cache_,
+                      desugared_until_typedef_or_tpl)) {
+      return *cached;
+    }
+    set<const Type*> res;
     if (const auto* typedef_type =
             dyn_cast_or_null<TypedefType>(desugared_until_typedef_or_tpl)) {
       const TypedefNameDecl* decl = typedef_type->getDecl();
@@ -3548,6 +3553,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     InsertAllInto(static_cast<const Derived*>(this)->GetProvidedByTplArg(
                       desugared_until_typedef_or_tpl),
                   &res);
+    provided_type_components_cache_.emplace(desugared_until_typedef_or_tpl, res);
     return res;
   }
 
@@ -3935,6 +3941,11 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     }
     return false;
   }
+
+  // Nested aliases reach the same components through exponentially many paths,
+  // so retain completed results for the lifetime of this TU's visitor. Keep
+  // each visitor's entries separate: GetProvidedByTplArg differs by Derived.
+  mutable map<const Type*, set<const Type*>> provided_type_components_cache_;
 
   // Do not add any variables here!  If you do, they will not be shared
   // between the normal iwyu ast visitor and the
