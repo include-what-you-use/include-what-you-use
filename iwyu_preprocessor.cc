@@ -394,6 +394,13 @@ void IwyuPreprocessorInfo::ProcessHeadernameDirectivesInFile(
     after_text = after_text.substr(0, close_brace_pos);
     vector<string> public_includes = Split(after_text, ",", 0);
 
+    // HACK: libstdc++'s bits/ranges_util.h names only <ranges>, but it also
+    // defines std::ranges::find, find_if, find_if_not, mismatch, search, min
+    // and adjacent_find, which the standard declares in <algorithm>.
+    if (quoted_private_include == "<bits/ranges_util.h>") {
+      public_includes.push_back("algorithm");
+    }
+
     // Generate mappings from the private to all public names.
     for (string& public_include : public_includes) {
       StripWhiteSpace(&public_include);
