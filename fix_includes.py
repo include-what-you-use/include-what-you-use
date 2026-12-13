@@ -724,7 +724,8 @@ def _CalculateLineTypesAndKeys(file_lines, iwyu_record):
     line_info.type = type_
 
   def build_logical_line(line_info):
-    """ Rejoins spliced lines from line buffer, removing \ continuation chars.
+    """ Rejoins spliced lines from line buffer, removing backslash continuation
+    chars.
     """
     text_lines = [li.line.rstrip("\\\r\n") for li in line_buffer]
     return "".join(text_lines) + line_info.line
