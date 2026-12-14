@@ -1910,6 +1910,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       // Ignore non-ptr-to-ptr casts.
       case clang::CK_ArrayToPointerDecay:
       case clang::CK_BooleanToSignedIntegral:
+      case clang::CK_CoopMatrixCast:
       case clang::CK_FixedPointCast:
       case clang::CK_FixedPointToBoolean:
       case clang::CK_FixedPointToFloating:
