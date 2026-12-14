@@ -1,4 +1,4 @@
-//===--- no_fwd_decls-nameonly.h - test input file for iwyu ---------------===//
+//===--- no_fwd_decls-d2.h - test input file for iwyu ---------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -7,8 +7,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_NAMEONLY_H_
-#define INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_NAMEONLY_H_
+#ifndef INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D2_H_
+#define INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D2_H_
 
 class NameOnly;
 
@@ -16,4 +16,4 @@ const void* AddressOf(const NameOnly& a) {
   return reinterpret_cast<const void*>(&a);
 }
 
-#endif  // INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS-NAMEONLY_H_
+#endif  // INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D2_H_

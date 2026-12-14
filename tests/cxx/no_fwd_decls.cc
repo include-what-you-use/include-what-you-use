@@ -20,8 +20,8 @@
 // type eventually changes.
 
 #include "tests/cxx/direct.h"
-#include "tests/cxx/no_fwd_decls-fwd.h"
-#include "tests/cxx/no_fwd_decls-nameonly.h"
+#include "tests/cxx/no_fwd_decls-d1.h"
+#include "tests/cxx/no_fwd_decls-d2.h"
 
 // IWYU: IndirectClass is...*indirect.h
 IndirectClass* global;
@@ -58,8 +58,8 @@ tests/cxx/no_fwd_decls.cc should remove these lines:
 
 The full include-list for tests/cxx/no_fwd_decls.cc:
 #include "tests/cxx/indirect.h"  // for IndirectClass
-#include "tests/cxx/no_fwd_decls-fwd.h"  // for Fwd
-#include "tests/cxx/no_fwd_decls-nameonly.h"  // for AddressOf, NameOnly
+#include "tests/cxx/no_fwd_decls-d1.h"  // for Fwd
+#include "tests/cxx/no_fwd_decls-d2.h"  // for AddressOf, NameOnly
 class LocalFwd;  // lines XX-XX
 
 ***** IWYU_SUMMARY */
