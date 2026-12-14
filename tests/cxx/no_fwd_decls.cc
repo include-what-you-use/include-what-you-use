@@ -19,6 +19,7 @@
 // avoid over-loose coupling, which might lead to errors and busy-work when a
 // type eventually changes.
 
+#include "tests/cxx/no_fwd_decls.h"
 #include "tests/cxx/direct.h"
 #include "tests/cxx/no_fwd_decls-d1.h"
 #include "tests/cxx/no_fwd_decls-d2.h"
@@ -57,6 +58,7 @@ tests/cxx/no_fwd_decls.cc should remove these lines:
 - class Fwd;  // lines XX-XX
 
 The full include-list for tests/cxx/no_fwd_decls.cc:
+#include "tests/cxx/no_fwd_decls.h"
 #include "tests/cxx/indirect.h"  // for IndirectClass
 #include "tests/cxx/no_fwd_decls-d1.h"  // for Fwd
 #include "tests/cxx/no_fwd_decls-d2.h"  // for AddressOf, NameOnly

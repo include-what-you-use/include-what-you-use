@@ -1319,7 +1319,7 @@ void ProcessForwardDeclare(OneUse* use,
         OptionalFileEntryRef decl_file = GetFileEntry(decl);
         OptionalFileEntryRef use_file = GetFileEntry(use->use_loc());
         if (decl_file == use_file)
-          break;
+          return;
         use->reset_decl(decl);
         vector<string> headers =
             GlobalIncludePicker().GetCandidateHeadersForFilepathIncludedFrom(
@@ -1329,7 +1329,7 @@ void ProcessForwardDeclare(OneUse* use,
                  << " fwd-decl use: export pragma"
                  << " (" << use->PrintableUseLoc() << "), using decl from"
                  << " " << PrintableLoc(GetLocation(decl)) << "\n";
-        break;
+        return;
       }
     }
   }
