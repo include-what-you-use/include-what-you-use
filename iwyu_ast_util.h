@@ -1020,7 +1020,7 @@ bool IsDerivedToBasePtrConvertible(clang::QualType derived_ptr_type,
 // is not a MemberPointerType, returns false.
 bool IsBaseToDerivedMemPtrConvertible(const clang::Type* base_mem_ptr_type,
                                       const clang::Type* derived_mem_ptr_type,
-                                      clang::Sema&);
+                                      clang::ASTContext&);
 
 // Checks whether an object of the type 'to' may be copy-initialized from
 // an object of the type 'from'. 'conv_loc' must be valid, otherwise clang may
