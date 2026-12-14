@@ -891,20 +891,16 @@ const TagDecl* GetTagDefinition(const Decl* decl) {
     // If we're a templated class that was never instantiated (because
     // we were never "used"), then getDefinition() will return nullptr.
     if (const ClassTemplateSpecializationDecl* spec_decl = DynCastFrom(decl)) {
-      PointerUnion<ClassTemplateDecl*,
-          ClassTemplatePartialSpecializationDecl*>
+      PointerUnion<ClassTemplateDecl*, ClassTemplatePartialSpecializationDecl*>
           specialized_decl = spec_decl->getSpecializedTemplateOrPartial();
-      if (const ClassTemplatePartialSpecializationDecl*
-          partial_spec_decl =
-          specialized_decl.dyn_cast<
-          ClassTemplatePartialSpecializationDecl*>()) {
-        // decl would be instantiated from a template partial
-        // specialization.
+      if (const auto* partial_spec_decl =
+              dyn_cast<ClassTemplatePartialSpecializationDecl*>(
+                  specialized_decl)) {
+        // decl would be instantiated from a template partial specialization.
         return partial_spec_decl->getDefinition();
-      } else if (const ClassTemplateDecl* tpl_decl =
-                 specialized_decl.dyn_cast<ClassTemplateDecl*>()) {
-        // decl would be instantiated from a non-specialized
-        // template.
+      } else if (const auto* tpl_decl =
+                     dyn_cast<ClassTemplateDecl*>(specialized_decl)) {
+        // decl would be instantiated from a non-specialized template.
         if (tpl_decl->getTemplatedDecl()->hasDefinition())
           return tpl_decl->getTemplatedDecl()->getDefinition();
       }
