@@ -2281,7 +2281,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
           }
           if (IsBaseToDerivedMemPtrConvertible(rhs_deref_type.getTypePtr(),
                                                lhs_deref_type.getTypePtr(),
-                                               compiler()->getSema())) {
+                                               compiler()->getASTContext())) {
             const auto* lhs_mem_ptr_type =
                 lhs_deref_type->castAs<MemberPointerType>();
             // TODO(bolshakov): check whether the type is provided by member
@@ -2325,7 +2325,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
             ReportTypeUse(CurrentLoc(), rhs_type, DerefKind::RemoveRefsAndPtr);
           } else if (IsBaseToDerivedMemPtrConvertible(
                          rhs_deref_qual_type.getTypePtr(), lhs_deref_type,
-                         compiler()->getSema())) {
+                         compiler()->getASTContext())) {
             const auto* lhs_mem_ptr_type =
                 lhs_deref_type->castAs<MemberPointerType>();
             ReportTypeUse(CurrentLoc(),
@@ -2495,7 +2495,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
           }
           if (IsBaseToDerivedMemPtrConvertible(lhs_deref_type.getTypePtr(),
                                                rhs_deref_type.getTypePtr(),
-                                               compiler()->getSema())) {
+                                               compiler()->getASTContext())) {
             const auto* rhs_mem_ptr_type =
                 rhs_deref_type->castAs<MemberPointerType>();
             ReportTypeUse(CurrentLoc(),
@@ -2667,7 +2667,8 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
             ReportTypeUse(CurrentLoc(), rhs_type, DerefKind::RemoveRefsAndPtr);
           } else if (IsBaseToDerivedMemPtrConvertible(
                          rhs_deref_type.getTypePtr(),
-                         lhs_deref_type.getTypePtr(), compiler()->getSema())) {
+                         lhs_deref_type.getTypePtr(),
+                         compiler()->getASTContext())) {
             const auto* lhs_mem_ptr_type =
                 lhs_deref_type->castAs<MemberPointerType>();
             ReportTypeUse(CurrentLoc(),

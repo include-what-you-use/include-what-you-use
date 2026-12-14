@@ -2117,7 +2117,7 @@ bool IsDerivedToBasePtrConvertible(QualType derived_ptr_type,
 
 bool IsBaseToDerivedMemPtrConvertible(const Type* maybe_base_mem_ptr_type,
                                       const Type* maybe_derived_mem_ptr_type,
-                                      Sema& sema) {
+                                      ASTContext& ctx) {
   const auto* base_mem_ptr_type =
       maybe_base_mem_ptr_type->getAs<MemberPointerType>();
   const auto* derived_mem_ptr_type =
@@ -2137,7 +2137,7 @@ bool IsBaseToDerivedMemPtrConvertible(const Type* maybe_base_mem_ptr_type,
   // The unqualified canonical member types should be the same except the known
   // acceptable differences in 'noexcept' specifier of member functions.
   if (base_mem_type->isFunctionProtoType()) {
-    if (sema.IsFunctionConversion(base_mem_type, derived_mem_type))
+    if (ctx.isFunctionConversion(base_mem_type, derived_mem_type))
       return true;
   }
   if (base_mem_type.getTypePtr() != derived_mem_type.getTypePtr())
