@@ -1,4 +1,4 @@
-//===--- no_fwd_decls-fwd.h - test input file for iwyu --------------------===//
+//===--- no_fwd_decls-d1.h - test input file for iwyu ---------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -7,9 +7,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_FWD_H_
-#define INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_FWD_H_
+#ifndef INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D1_H_
+#define INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D1_H_
 
 class Fwd;
 
-#endif  // INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS-FWD_H_
+#endif  // INCLUDE_WHAT_YOU_USE_TESTS_CXX_NO_FWD_DECLS_D1_H_
