@@ -1,4 +1,4 @@
-//===--- provided_type_components_shared-aliases.h - test input -----------===//
+//===--- provided_type_components_shared-d1.h - test input ----------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -7,10 +7,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef PROVIDED_TYPE_COMPONENTS_SHARED_ALIASES_H_
-#define PROVIDED_TYPE_COMPONENTS_SHARED_ALIASES_H_
+#ifndef PROVIDED_TYPE_COMPONENTS_SHARED_D1_H_
+#define PROVIDED_TYPE_COMPONENTS_SHARED_D1_H_
 
-#include "tests/cxx/provided_type_components_shared-payload.h"
+#include "tests/cxx/provided_type_components_shared-i1.h"
 
 template <class A, class B>
 struct Pair {
@@ -23,4 +23,4 @@ using Duplicate = Pair<T, T>;
 
 using ProvidedPayload = Duplicate<Duplicate<Duplicate<Payload>>>;
 
-#endif  // PROVIDED_TYPE_COMPONENTS_SHARED_ALIASES_H_
+#endif  // PROVIDED_TYPE_COMPONENTS_SHARED_D1_H_
