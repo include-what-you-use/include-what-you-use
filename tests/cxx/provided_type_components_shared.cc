@@ -9,7 +9,7 @@
 
 // IWYU_ARGS: -I .
 
-#include "tests/cxx/provided_type_components_shared-aliases.h"
+#include "tests/cxx/provided_type_components_shared-d1.h"
 
 template <class T>
 struct Holder {
@@ -20,7 +20,7 @@ struct Holder {
 Holder<ProvidedPayload> provided;
 
 // A separate spelling must not inherit the alias's provision from the cache.
-// IWYU: Payload is...*provided_type_components_shared-payload.h
+// IWYU: Payload is...*provided_type_components_shared-i1.h
 // IWYU: Payload needs a declaration
 Holder<Duplicate<Duplicate<Duplicate<Payload>>>> ordinary;
 
@@ -31,12 +31,12 @@ Holder<ProvidedPayload> provided_again;
 /**** IWYU_SUMMARY
 
 tests/cxx/provided_type_components_shared.cc should add these lines:
-#include "tests/cxx/provided_type_components_shared-payload.h"
+#include "tests/cxx/provided_type_components_shared-i1.h"
 
 tests/cxx/provided_type_components_shared.cc should remove these lines:
 
 The full include-list for tests/cxx/provided_type_components_shared.cc:
-#include "tests/cxx/provided_type_components_shared-aliases.h"  // for Duplicate, ProvidedPayload
-#include "tests/cxx/provided_type_components_shared-payload.h"  // for Payload
+#include "tests/cxx/provided_type_components_shared-d1.h"  // for Duplicate, ProvidedPayload
+#include "tests/cxx/provided_type_components_shared-i1.h"  // for Payload
 
 ***** IWYU_SUMMARY */

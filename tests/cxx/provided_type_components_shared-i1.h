@@ -1,4 +1,4 @@
-//===--- provided_type_components_shared-payload.h - test input -----------===//
+//===--- provided_type_components_shared-i1.h - test input ----------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -7,9 +7,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef PROVIDED_TYPE_COMPONENTS_SHARED_PAYLOAD_H_
-#define PROVIDED_TYPE_COMPONENTS_SHARED_PAYLOAD_H_
+#ifndef PROVIDED_TYPE_COMPONENTS_SHARED_I1_H_
+#define PROVIDED_TYPE_COMPONENTS_SHARED_I1_H_
 
 struct Payload {};
 
-#endif  // PROVIDED_TYPE_COMPONENTS_SHARED_PAYLOAD_H_
+#endif  // PROVIDED_TYPE_COMPONENTS_SHARED_I1_H_
