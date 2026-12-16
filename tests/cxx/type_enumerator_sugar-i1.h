@@ -1,4 +1,4 @@
-//===--- type_enumerator_sugar-payload.h - test input file for iwyu -------===//
+//===--- type_enumerator_sugar-i1.h - test input file for iwyu ------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //

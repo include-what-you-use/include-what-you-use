@@ -1,4 +1,4 @@
-//===--- type_enumerator_sugar-tpl.h - test input file for iwyu -----------===//
+//===--- type_enumerator_sugar-d1.h - test input file for iwyu ------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,14 +9,6 @@
 
 #pragma once
 
-template <class A, class B>
-struct Pair {
-  using first = A;
-  using second = B;
-};
+#include "tests/cxx/type_enumerator_sugar-i1.h"
 
-template <class T>
-struct Holder {
-  typename T::first first;
-  typename T::second second;
-};
+typedef Payload ProvidedPayload;

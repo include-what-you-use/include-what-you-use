@@ -15,8 +15,8 @@
 // providing information would incorrectly require the payload header here.
 // This is a correctness test, not a performance test.
 
-#include "tests/cxx/type_enumerator_sugar-provider.h"
-#include "tests/cxx/type_enumerator_sugar-tpl.h"
+#include "tests/cxx/type_enumerator_sugar-d1.h"
+#include "tests/cxx/type_enumerator_sugar-d2.h"
 
 // IWYU: Payload needs a declaration
 typedef Payload LocalPayload;
@@ -31,8 +31,8 @@ struct Payload;
 tests/cxx/type_enumerator_sugar.cc should remove these lines:
 
 The full include-list for tests/cxx/type_enumerator_sugar.cc:
-#include "tests/cxx/type_enumerator_sugar-provider.h"  // for ProvidedPayload
-#include "tests/cxx/type_enumerator_sugar-tpl.h"  // for Holder, Pair
+#include "tests/cxx/type_enumerator_sugar-d1.h"  // for ProvidedPayload
+#include "tests/cxx/type_enumerator_sugar-d2.h"  // for Holder, Pair
 struct Payload;
 
 ***** IWYU_SUMMARY */
