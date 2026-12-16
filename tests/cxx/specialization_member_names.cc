@@ -12,7 +12,7 @@
 // Members of a specialization must not be confused with fixed qualified names
 // such as std::map and std::ostream, even when their identifiers match.
 
-#include "tests/cxx/specialization_member_names-defs.h"
+#include "tests/cxx/specialization_member_names-d1.h"
 
 Outer<Dup<Dup<Dup<Dup<Dup<Dup<Payload>>>>>>>::Member<int> member;
 Outer<Dup<Dup<Dup<Dup<Dup<Dup<Payload>>>>>>>::map<int> map;
