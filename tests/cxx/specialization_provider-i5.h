@@ -1,4 +1,4 @@
-//===--- specialization_provider-nonprovided.h - test input ---------------===//
+//===--- specialization_provider-i5.h - test input ------------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,9 +9,4 @@
 
 #pragma once
 
-#include "tests/cxx/specialization_provider-defs.h"
-
-template <class T>
-using NonProvided = ArgumentThenQualifier<T, T::template Nested>;
-
-DEFINE_QUALIFIER(NonProvidedByMacro)
+struct Payload { using type = int; };

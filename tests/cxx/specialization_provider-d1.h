@@ -1,4 +1,4 @@
-//===--- specialization_provider-inst.h - test input ----------------------===//
+//===--- specialization_provider-d1.h - test input ------------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,7 +9,5 @@
 
 #pragma once
 
-#include "tests/cxx/specialization_provider-defs.h"
-#include "tests/cxx/specialization_provider-payload.h"
-
-extern template struct Box<Payload>;
+#include "tests/cxx/specialization_provider-i2.h"
+#include "tests/cxx/specialization_provider-i3.h"

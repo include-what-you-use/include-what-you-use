@@ -1,4 +1,4 @@
-//===--- specialization_provider-provided.h - test input ------------------===//
+//===--- specialization_provider-i3.h - test input ------------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,9 +9,9 @@
 
 #pragma once
 
-#include "tests/cxx/specialization_provider-inst.h"
+#include "tests/cxx/specialization_provider-i1.h"
 
 template <class T>
-using Provided = ArgumentThenQualifier<T, T::template Nested>;
+using NonProvided = ArgumentThenQualifier<T, T::template Nested>;
 
-DEFINE_QUALIFIER(ProvidedByMacro)
+DEFINE_QUALIFIER(NonProvidedByMacro)

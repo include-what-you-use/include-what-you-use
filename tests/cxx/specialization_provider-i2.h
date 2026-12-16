@@ -1,4 +1,4 @@
-//===--- specialization_provider-direct.h - test input --------------------===//
+//===--- specialization_provider-i2.h - test input ------------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,6 +9,9 @@
 
 #pragma once
 
-#include "tests/cxx/specialization_cache_scope-defs.h"
-#include "tests/cxx/specialization_provider-provided.h"
-#include "tests/cxx/specialization_provider-nonprovided.h"
+#include "tests/cxx/specialization_provider-i4.h"
+
+template <class T>
+using Provided = ArgumentThenQualifier<T, T::template Nested>;
+
+DEFINE_QUALIFIER(ProvidedByMacro)

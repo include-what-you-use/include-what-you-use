@@ -1,4 +1,4 @@
-//===--- specialization_cache_scope-defs.h - test input -------------------===//
+//===--- specialization_cache_scope-i1.h - test input ---------------------===//
 //
 //                     The LLVM Compiler Infrastructure
 //
@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "tests/cxx/specialization_provider-payload.h"
+#include "tests/cxx/specialization_cache_scope-i2.h"
 
 template <class L, class R>
 struct Pair {};
