@@ -2245,6 +2245,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       case TypeTrait::UTT_IsConstantBufferElementCompatible:
       case TypeTrait::UTT_IsIntangibleType:
       case TypeTrait::UTT_IsTypedResourceElementCompatible:
+      case TypeTrait::UTT_IsVulkanTypedResourceElementCompatible:
       case TypeTrait::BTT_IsScalarizedLayoutCompatible:
         // TODO(bolshakov): these are HLSL traits which will need consideration
         // if HLSL is supported.
