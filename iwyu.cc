@@ -2165,6 +2165,8 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       case TypeTrait::UTT_IsSigned:
       case TypeTrait::UTT_IsUnboundedArray:
       case TypeTrait::UTT_IsUnsigned:
+      case TypeTrait::UTT_MangledName:
+        return true;
       case TypeTrait::UTT_IsInterfaceClass:
         // Interface classes are a MS extension in C++/CLI and C++/CX dialects.
         // Clang doesn't support them and returns always 'false'. Moreover, MSVC
