@@ -2173,6 +2173,12 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
         // doesn't allow redeclarations of interface classes without
         // the 'interface' keyword, so a fwd-decl is really sufficient.
         return true;
+      case TypeTrait::UTT_IsTriviallyCopyConstructible:
+        // This is an internal trait for std::is_trivially_copy_constructible,
+        // and only used for diagnostics. The library trait is implemented via
+        // __is_trivially_constructible, so any type analysis happens for
+        // TT_IsTriviallyConstructible below.
+        return true;
       case TypeTrait::UTT_StructuredBindingSize:
         // This trait compiles only for decomposable types, which simplifies
         // analysis. Constant-size arrays are always decomposable, so
