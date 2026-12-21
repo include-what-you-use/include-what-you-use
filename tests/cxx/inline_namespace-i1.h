@@ -17,6 +17,12 @@ struct Foo {
   int value;
 };
 
+struct Host {
+  struct Nested;
+};
+
+class ClassWithExportedFwdDecl1;  // IWYU pragma: export
+
 }  // namespace v1
 }  // namespace xyz
 
