@@ -22,6 +22,13 @@ inline void UseHasExportedFwd(HasExportedFwd* phef) {
   (void)sizeof(*phef);
 }
 
+// IWYU should not remove this because it is the only declaration of this class.
+inline namespace inl {
+class SameFileDeclFromInlineNS;
+}
+
+void TakeSameFileDeclFromInlineNSPtr(SameFileDeclFromInlineNS*);
+
 /**** IWYU_SUMMARY
 
 tests/cxx/no_fwd_decls.h should add these lines:
@@ -33,5 +40,6 @@ tests/cxx/no_fwd_decls.h should remove these lines:
 The full include-list for tests/cxx/no_fwd_decls.h:
 #include "tests/cxx/no_fwd_decls-i2.h"  // for HasExportedFwd
 class HasSameFileExportedFwd;  // lines XX-XX
+namespace inl { class SameFileDeclFromInlineNS; }  // lines XX-XX
 
 ***** IWYU_SUMMARY */

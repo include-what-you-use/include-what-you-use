@@ -866,12 +866,6 @@ static void LogIncludeMapping(const string& reason, const OneUse& use) {
 namespace internal {
 
 bool DeclCanBeForwardDeclared(const Decl* decl, string* reason) {
-  // Nothing inside an inline namespace can be forward-declared.
-  if (IsInInlineNamespace(decl)) {
-    *reason = "in inline namespace";
-    return false;
-  }
-
   if (isa<ClassTemplateDecl>(decl)) {
     // Class templates can always be forward-declared.
   } else if (const auto* tag_decl = dyn_cast<TagDecl>(decl)) {
@@ -1126,6 +1120,8 @@ set<string> CalculateMinimalIncludes(
 // A7) If any redeclaration is marked with IWYU pragma: export, mark as a
 //     full use of this decl to keep its containing file included.
 // A8) If --no_fwd_decls has been passed, recategorize as a full use.
+// A9) If the decl is in an inline namespace, recategorize as a full use. Inline
+//     namespaces are usually not intended to be mentioned in user's code.
 
 // Trimming symbol uses (1st pass):
 // B1) If declaration is nested inside a function, discard this use.
@@ -1200,12 +1196,8 @@ void ProcessForwardDeclare(OneUse* use,
     return;
 
   // (A1) If not suitable for forward-declaration, recategorize as a full use.
-  // For classes in inline namespaces, DeclCanBeForwardDeclared returns false,
-  // but if there is a fwd-decl mapping, IWYU should report the mapped public
-  // header, so it should not recategorize the use to a full use.
   string reason;
-  if (!DeclCanBeForwardDeclared(use->decl(), &reason) &&
-      use->public_headers().empty()) {
+  if (!DeclCanBeForwardDeclared(use->decl(), &reason)) {
     VERRS(6) << "Moving " << use->symbol_name()
              << " from fwd-decl use to full use: " << reason << " ("
              << use->PrintableUseLoc() << ")\n";
@@ -1364,6 +1356,17 @@ void ProcessForwardDeclare(OneUse* use,
                << " (" << use->PrintableUseLoc() << ")\n";
       use->set_full_use();
     }
+    return;
+  }
+
+  // (A9) If the decl is in an inline namespace, recategorize as a full use. But
+  // if there is a fwd-decl mapping, IWYU should report the mapped public
+  // header, so the recategorization should not occur.
+  if (IsInInlineNamespace(use->decl()) && use->public_headers().empty()) {
+    VERRS(6) << "Moving " << use->symbol_name()
+             << " from fwd-decl use to full use: in inline namespace"
+             << " (" << use->PrintableUseLoc() << ")\n";
+    use->set_full_use();
   }
 }
 
