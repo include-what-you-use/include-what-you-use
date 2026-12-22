@@ -75,6 +75,9 @@ using AliasTpl6 = int;
 template <typename T = int>
 class SpecializedClassTpl {};
 
+template <typename, bool = true>
+class SpecializedClassTpl2 {};
+
 template <typename = int>
 class ClassTplNoDefinition;
 
