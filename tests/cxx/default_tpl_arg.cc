@@ -115,6 +115,17 @@ template <>
 // IWYU: SpecializedClassTpl is...*default_tpl_arg-i1.h
 class SpecializedClassTpl<int> {};
 
+// Test that IWYU doesn't suggest adding a wrong redeclaration
+// of SpecializedClassTpl2 with the default argument specified again.
+template <>
+// IWYU: SpecializedClassTpl2 is...*default_tpl_arg-i1.h
+class SpecializedClassTpl2<int> {};
+
+// IWYU: SpecializedClassTpl2 is...*default_tpl_arg-i1.h
+SpecializedClassTpl2<int> sct21;
+// Make sure there is an implicitly generated copy ctor.
+auto sct22 = sct21;
+
 // IWYU: ClassTplNoDefinition is...*default_tpl_arg-i1.h
 ClassTplNoDefinition<>* p_class_tpl_no_def;
 
@@ -296,7 +307,7 @@ The full include-list for tests/cxx/default_tpl_arg.cc:
 #include "tests/cxx/default_tpl_arg-d2.h"  // for AliasTpl5, DerivedFromProvidedDefArg, DerivedTplProvidingDefArg, FnWithProvidedDefaultTplArg, FnWithProvidedDefaultTplArgAndDefaultCallArg1, FnWithProvidedDefaultTplArgAndDefaultCallArg2, FnWithProvidedDefaultTplArgAndDefaultCallArg3, GetClassTpl2Ref, TplProvidingDefArg, TplProvidingDefArg2, TplProvidingDefArg3, TplProvidingDefArg4
 #include "tests/cxx/default_tpl_arg-d3.h"  // for TplProvidingDefArg5Alias
 #include "tests/cxx/default_tpl_arg-d4.h"  // for ProvidingAlias
-#include "tests/cxx/default_tpl_arg-i1.h"  // for AliasTpl1, AliasTpl2, AliasTpl3, AliasTpl4, AliasTpl7, ClassTpl, ClassTpl2, ClassTplNoDefinition, ClassTplWithDefinition, ClassTplWithDefinition2, FnWithNonProvidedDefaultTplArg, FnWithNonProvidedDefaultTplArgAndDefaultCallArg, NonProvidingAlias, SomeTpl, SpecializedClassTpl, TplProvidingDefArg4, UninstantiatedTpl (ptr only), VarTpl
+#include "tests/cxx/default_tpl_arg-i1.h"  // for AliasTpl1, AliasTpl2, AliasTpl3, AliasTpl4, AliasTpl7, ClassTpl, ClassTpl2, ClassTplNoDefinition, ClassTplWithDefinition, ClassTplWithDefinition2, FnWithNonProvidedDefaultTplArg, FnWithNonProvidedDefaultTplArgAndDefaultCallArg, NonProvidingAlias, SomeTpl, SpecializedClassTpl, SpecializedClassTpl2, TplProvidingDefArg4, UninstantiatedTpl (ptr only), VarTpl
 #include "tests/cxx/default_tpl_arg-i2.h"  // for AliasTpl7, ClassTpl2, ClassTplWithDefinition2, ClassTplWithDefinition3, ClassTplWithDefinition7
 #include "tests/cxx/indirect.h"  // for IndirectClass, IndirectTemplate (ptr only)
 template <typename = int, typename> class ClassTpl;  // lines XX-XX+2

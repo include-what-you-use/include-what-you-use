@@ -1234,7 +1234,7 @@ void ProcessForwardDeclare(OneUse* use,
   // should not be recategorized to full uses so that (D1) step works with them,
   // hence 'else' has been placed here.
   else if (tpl_decl && HasDefaultTemplateParameters(tpl_decl) &&
-           GetFileEntry(use->use_loc()) != GetFileEntry(use->decl())) {
+           GetFileEntry(use->use_loc()) != GetFileEntry(tpl_decl)) {
     VERRS(6) << "Moving " << use->symbol_name()
              << " from fwd-decl use to full use: has default template param"
              << " (" << use->PrintableUseLoc() << ")\n";
