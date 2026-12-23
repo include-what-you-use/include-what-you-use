@@ -1965,8 +1965,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
         break;
 
       case clang::CK_LValueToRValue:
-        // In C, lvalue conversion requires complete type.
-        if (!compiler()->getLangOpts().CPlusPlus && !from_type->isPointerType())
+        if (!to_type->isPointerType())
           required_full_types.push_back(from_type);
         break;
 
