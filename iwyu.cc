@@ -1886,7 +1886,6 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
         break;
 
       // These casts don't require any iwyu action.
-      case clang::CK_LValueToRValue:
       case clang::CK_AtomicToNonAtomic:
       case clang::CK_NonAtomicToAtomic:
       case clang::CK_ReinterpretMemberPointer:
@@ -1963,6 +1962,12 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       case clang::CK_LValueBitCast:          // used for reinterpret_cast
       case clang::CK_LValueToRValueBitCast:  // used for reinterpret_cast
       case clang::CK_NoOp:                   // used for const_cast, etc
+        break;
+
+      case clang::CK_LValueToRValue:
+        // In C, lvalue conversion requires complete type.
+        if (!compiler()->getLangOpts().CPlusPlus && !from_type->isPointerType())
+          required_full_types.push_back(from_type);
         break;
 
       // Need the full to-type so we can call its constructor.
