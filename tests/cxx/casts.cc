@@ -80,6 +80,12 @@ int main() {
   // provides it.
   // IWYU: CastsSubclass is...*casts-i1.h
   (void)sizeof(true ? *cc : csc);
+
+  // IWYU: CastsClass needs a declaration
+  extern CastsClass*& ref_to_ptr;
+  // IWYU should detect the pointer and not require the pointed-to type due to
+  // the lvalue-to-rvalue conversion.
+  auto ptr_copy = ref_to_ptr;
 }
 
 
