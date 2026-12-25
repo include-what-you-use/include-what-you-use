@@ -6189,10 +6189,17 @@ class IwyuAstConsumer
         [this](const Type* type) { return GetProvidedTypeComponents(type); });
     CollectProvidedByDefaultTplArg(decl->getLocation(), &ret);
 
-    if (const auto* call_expr = dyn_cast_or_null<CallExpr>(calling_expr)) {
+    if (!calling_expr)
+      return ret;
+    if (const auto* call_expr = dyn_cast<CallExpr>(calling_expr)) {
       for (const Expr* arg : call_expr->arguments())
-        InsertAllInto(GetProvidedByExpr(arg), &ret.provided_types);
+        ret.provided_types.merge(GetProvidedByExpr(arg));
+    } else if (const auto* construct_expr =
+                   dyn_cast<CXXConstructExpr>(calling_expr)) {
+      for (const Expr* arg : construct_expr->arguments())
+        ret.provided_types.merge(GetProvidedByExpr(arg));
     }
+
     return ret;
   }
 
