@@ -1653,8 +1653,10 @@ const Type* GetTypeOf(const Expr* expr) {
     return decl_ref_expr->getDecl()->getType().getTypePtr();
   if (const auto* cast_expr = dyn_cast<ExplicitCastExpr>(expr))
     return cast_expr->getTypeAsWritten().getTypePtr();
-  if (const auto* construct = dyn_cast<CXXConstructExpr>(expr)) {
-    // Handling of implicit construction.
+  if (expr->getStmtClass() == Stmt::StmtClass::CXXConstructExprClass) {
+    // Handling of implicit construction (not an explicitly written
+    // CXXTemporaryObjectExpr).
+    const auto* construct = cast<CXXConstructExpr>(expr);
     if (construct->getNumArgs() == 1)
       return GetTypeOf(construct->getArg(0));
   }
