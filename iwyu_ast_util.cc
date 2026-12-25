@@ -1119,21 +1119,29 @@ TemplateInstantiationData GetTplInstDataForFunction(
     return res;
   }
 
+  set<const Type*> fn_arg_types;
+  auto get_fn_arg_types = [&fn_arg_types](auto arg_range) {
+    for (const Expr* arg : arg_range) {
+      if (isa<CXXDefaultArgExpr>(arg))
+        break;
+      const Type* argtype = GetTypeOf(arg);
+      // TODO(csilvers): handle RecordTypes that are
+      // a TemplateSpecializationDecl
+      InsertAllInto(GetComponentsOfType(argtype), &fn_arg_types);
+    }
+  };
+
   // If calling_expr is a CXXConstructExpr of CXXNewExpr, then it's
   // impossible to explicitly specify template arguments; all we have
   // to go on is function arguments.  If it's a CallExpr, and some
   // arguments might be explicit, and others implicit.  Otherwise,
   // it's a type that doesn't take function template args at all (like
   // CXXDeleteExpr) or only takes explicit args (like DeclRefExpr).
-  const Expr* const* fn_args = nullptr;
-  unsigned num_args = 0;
   unsigned start_of_implicit_args = 0;
   if (const CXXConstructExpr* ctor_expr = DynCastFrom(calling_expr)) {
-    fn_args = ctor_expr->getArgs();
-    num_args = ctor_expr->getNumArgs();
+    get_fn_arg_types(ctor_expr->arguments());
   } else if (const CallExpr* call_expr = DynCastFrom(calling_expr)) {
-    fn_args = call_expr->getArgs();
-    num_args = call_expr->getNumArgs();
+    get_fn_arg_types(call_expr->arguments());
     const Expr* callee_expr = call_expr->getCallee()->IgnoreParenCasts();
     const TemplateArgumentListInfo& explicit_tpl_args =
         GetExplicitTplArgs(callee_expr);
@@ -1142,6 +1150,8 @@ TemplateInstantiationData GetTplInstDataForFunction(
           GetTplTypeResugarMapForExplicitTplArgs(explicit_tpl_args);
       start_of_implicit_args = explicit_tpl_args.size();
     }
+  } else if (const auto* new_expr = dyn_cast<CXXNewExpr>(calling_expr)) {
+    get_fn_arg_types(new_expr->placement_arguments());
   } else {
     // If calling_expr has explicit template args, then consider them.
     const TemplateArgumentListInfo& explicit_tpl_args =
@@ -1169,15 +1179,6 @@ TemplateInstantiationData GetTplInstDataForFunction(
   // of the (sugared) argument types match T, so we ignore it.
   const map<const Type*, const Type*>& desugared_types =
       GetTplTypeResugarMapForFunctionNoCallExpr(decl, start_of_implicit_args);
-
-  set<const Type*> fn_arg_types;
-  for (unsigned i = 0; i < num_args; ++i) {
-    if (isa<CXXDefaultArgExpr>(fn_args[i]))
-      break;
-    const Type* argtype = GetTypeOf(fn_args[i]);
-    // TODO(csilvers): handle RecordTypes that are a TemplateSpecializationDecl
-    InsertAllInto(GetComponentsOfType(argtype), &fn_arg_types);
-  }
 
   InsertInto(
       GetDeducedTplArgData(desugared_types, fn_arg_types, provided_getter),

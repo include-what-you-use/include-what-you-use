@@ -85,6 +85,13 @@ struct HasTemplatedCtors {
   }
 };
 
+template <typename T1, typename T2>
+void* operator new(decltype(sizeof(1)), const T1& t1, const T2& t2) noexcept {
+  (void)sizeof(t1);
+  (void)sizeof(t2);
+  return nullptr;
+}
+
 void Test() {
   // There is no need to report IndirectClass here: it should be available
   // at the point of GetDeducedIndirectClass() and get_indirect_class_lambda
@@ -223,6 +230,12 @@ void Test() {
   HasTemplatedCtors htc1{non_provided};
   HasTemplatedCtors htc2{GetProvidedIndirectClass()};
   HasTemplatedCtors htc3{GetProvidedIndirectClass(), provided};
+
+  // IWYU: Indirect is...*-indirect.h
+  new (GetProvidedIndirectClass(), non_provided) int;
+  // IWYU: Indirect is...*-indirect.h
+  new (non_provided, GetProvidedIndirectClass()) int;
+  new (provided, provided) int;
 }
 
 /**** IWYU_SUMMARY
