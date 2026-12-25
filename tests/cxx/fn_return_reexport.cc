@@ -73,6 +73,18 @@ T TakeByRefAndReturnBack(const T& t) {
   return t;
 }
 
+struct HasTemplatedCtors {
+  template <typename T>
+  HasTemplatedCtors(const T& t) {
+    (void)sizeof(t);
+  }
+  template <typename T1, typename T2>
+  HasTemplatedCtors(const T1& t1, const T2& t2) {
+    (void)sizeof(t1);
+    (void)sizeof(t2);
+  }
+};
+
 void Test() {
   // There is no need to report IndirectClass here: it should be available
   // at the point of GetDeducedIndirectClass() and get_indirect_class_lambda
@@ -206,6 +218,11 @@ void Test() {
   UseSecond(non_provided, provided);
   TakeByValueAndReturnBack(provided).Method();
   TakeByRefAndReturnBack(provided).Method();
+
+  // IWYU: Indirect is...*-indirect.h
+  HasTemplatedCtors htc1{non_provided};
+  HasTemplatedCtors htc2{GetProvidedIndirectClass()};
+  HasTemplatedCtors htc3{GetProvidedIndirectClass(), provided};
 }
 
 /**** IWYU_SUMMARY
