@@ -1,0 +1,4 @@
+[
+  { "symbol": ["FnWithMappingWithParams(Indirect)", "private", "\"tests/cxx/provided_functions-i1.h\"", "public"] },
+  { "symbol": ["FnWithMappingWithoutParams", "private", "\"tests/cxx/provided_functions-i1.h\"", "public"] },
+]

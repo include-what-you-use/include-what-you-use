@@ -7,7 +7,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-// IWYU_ARGS: -I . -Xiwyu --check_also=tests/cxx/*-direct.h
+// IWYU_ARGS: -I . -Xiwyu --check_also=tests/cxx/*-direct.h \
+//            -Xiwyu --mapping_file=tests/cxx/provided_functions.imp
 
 // Tests re-export policy for external interfaces of classes, i.e. when
 // a functions takes a class as its parameter and is declared in the class
@@ -117,6 +118,33 @@ void Test() {
   DifferentFileFunction(provided_by_fn);
   // IWYU: DifferentFileFunction(Indirect) is...*-i1.h
   DifferentFileFunction(provided_by_alias);
+
+  // These function templates are not related to the deduced argument type,
+  // so they should not be considered as provided.
+  // IWYU: TplFnTakingByRef(const :0 &) is...*-i2.h
+  TplFnTakingByRef(provided_by_fn);
+  // IWYU: TplFnTakingByForwardingRef(:0 &&) is...*-i2.h
+  TplFnTakingByForwardingRef(provided_by_fn);
+  // IWYU: TplFnTakingByValue(:0) is...*-i2.h
+  TplFnTakingByValue(provided_by_fn);
+  // This one takes Indirect explicitly, so it can be considered as its external
+  // interface.
+  TplFnTakingAnyAndIndirect(1, provided_by_fn);
+
+  // IWYU: TakeIntAndEllipsis(int, ...) is...*-i2.h
+  TakeIntAndEllipsis(1, provided_by_fn);
+  TakeIndirectAndEllipsis(provided_by_fn, 1);
+
+  // IWYU: FnHavingDefArg(int, const Indirect &) is...*-i2.h
+  FnHavingDefArg(1);
+
+  // If a function has a symbol mapping, it is better to require an explicit
+  // '#include' because the fact that it is actually declared in the same header
+  // as some of its parameter types may be just an implementation detail.
+  // IWYU: FnWithMappingWithParams(Indirect) is...*-i1.h
+  FnWithMappingWithParams(provided_by_fn);
+  // IWYU: FnWithMappingWithoutParams(Indirect) is...*-i1.h
+  FnWithMappingWithoutParams(provided_by_fn);
 }
 
 /**** IWYU_SUMMARY
@@ -129,7 +157,7 @@ tests/cxx/provided_functions.cc should remove these lines:
 
 The full include-list for tests/cxx/provided_functions.cc:
 #include "tests/cxx/provided_functions-direct.h"  // for GetProvided, IndirectDerived, ProvidingAlias, ProvidingUnrelated
-#include "tests/cxx/provided_functions-i1.h"  // for DifferentFileFunction
-#include "tests/cxx/provided_functions-i2.h"  // for Indirect, TakeByValue, operator<, operator==, swap
+#include "tests/cxx/provided_functions-i1.h"  // for DifferentFileFunction, FnWithMappingWithParams, FnWithMappingWithoutParams
+#include "tests/cxx/provided_functions-i2.h"  // for FnHavingDefArg, Indirect, TakeByValue, TakeIntAndEllipsis, TplFnTakingByForwardingRef, TplFnTakingByRef, TplFnTakingByValue, operator<, operator==, swap
 
 ***** IWYU_SUMMARY */

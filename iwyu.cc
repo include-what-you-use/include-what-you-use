@@ -147,6 +147,9 @@
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/Support/Casting.h"
 
+// TODO: Clean out pragmas as IWYU improves.
+// IWYU pragma: no_include <tuple>
+
 namespace clang {
 class FriendDecl;
 class Stmt;
@@ -3925,17 +3928,34 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     // GetDefinitionAsWritten here is mainly to get the template pattern from
     // an instantiated function so as to have placeholders (:N) instead of
     // substituted template arguments in 'name'.
-    const NamedDecl* defn = GetDefinitionAsWritten(callee);
-    string name = GetWrittenQualifiedNameAsString(defn, /*with_fn_args=*/true);
+    const auto* defn = cast<FunctionDecl>(GetDefinitionAsWritten(callee));
+
     // If the function has an explicit mapping, it should rather be reported
     // because the fact that it is declared in the same header as its argument
     // type may be just an implementation detail. See
     // https://discourse.llvm.org/t/should-stacktrace-provide-string/89605.
-    if (!GlobalIncludePicker().GetCandidateHeadersForSymbol(name).empty())
+    const IncludePicker& inc_picker = GlobalIncludePicker();
+    string name_with_params =
+        GetWrittenQualifiedNameAsString(defn, /*with_fn_args=*/true);
+    if (!inc_picker.GetCandidateHeadersForSymbol(name_with_params).empty())
       return false;
+    string name_without_params =
+        GetWrittenQualifiedNameAsString(defn, /*with_fn_args=*/false);
+    if (!inc_picker.GetCandidateHeadersForSymbol(name_without_params).empty())
+      return false;
+
     if (const auto* call_expr = dyn_cast_or_null<CallExpr>(calling_expr)) {
       OptionalFileEntryRef fn_file = GetFileEntry(defn);
-      for (const Expr* arg : call_expr->arguments()) {
+      for (auto [arg, parm] : zip(call_expr->arguments(), defn->parameters())) {
+        // A function cannot be provided by its default argument because it is
+        // written at the declaration site, not at the call site.
+        if (arg->isDefaultArgument())
+          return false;
+        // A function template parameter type may be deduced to some class from
+        // the same header, but this still does not make the function template
+        // a part of the "external interface" of that class.
+        if (RemoveReference(parm->getType())->isTemplateTypeParmType())
+          continue;
         // Probably, all the argument type components should be enumerated, but
         // I (bolshakov) decided to be conservative and to consider only the
         // dereferenced canonical type. Expression type is always dereferenced.
