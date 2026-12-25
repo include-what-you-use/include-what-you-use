@@ -14,6 +14,12 @@
 #include "tests/cxx/member_expr-d1.h"
 #include "tests/cxx/direct.h"
 
+struct TakesIndirectClassRefInCtor {
+  // IWYU: IndirectClass needs a declaration
+  TakesIndirectClassRefInCtor(const IndirectClass&);
+  int i;
+};
+
 // IWYU: IndirectClass needs a declaration
 int RefFn(const IndirectClass& ic) {
   // IWYU: IndirectClass is...*indirect.h
@@ -23,6 +29,9 @@ int RefFn(const IndirectClass& ic) {
       // IWYU: IndirectClass is...*indirect.h
       .
       Method();
+
+  // This is not an IndirectClass use.
+  (void)TakesIndirectClassRefInCtor{ic}.i;
   // IWYU: IndirectClass is...*indirect.h
   return ic.a;
 }
