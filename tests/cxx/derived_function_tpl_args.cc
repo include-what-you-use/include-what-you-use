@@ -46,6 +46,32 @@ template <typename>
 // IWYU: IndirectClass needs a declaration
 using IndirectClassPtr = IndirectClass*;
 
+using size_t = decltype(sizeof(0));
+struct UseFirstArg {};
+struct UseSecondArg {};
+struct UseBothArgs {};
+
+template <typename T1, typename T2>
+void* operator new(size_t, const T1& t1, const T2&, UseFirstArg) noexcept {
+  (void)sizeof(t1);
+  T2* p = nullptr;
+  return p;
+}
+
+template <typename T1, typename T2>
+void* operator new(size_t, const T1&, const T2&, UseSecondArg) noexcept {
+  T1* p = nullptr;
+  T2 t2;
+  return p;
+}
+
+template <typename T1, typename T2>
+void* operator new(size_t, const T1& t1, const T2& t2, UseBothArgs) noexcept {
+  (void)sizeof(t1);
+  (void)sizeof(t2);
+  return nullptr;
+}
+
 int main() {
   // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
   IndirectClass ic;
@@ -187,6 +213,14 @@ int main() {
   // Test that IndirectClass type is not hidden by NsClass.
   // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
   FnWithPtr(IndirectClassPtr<decltype(ns_ic)>{});
+
+  // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
+  new (ic, ns_ic, UseFirstArg{}) int;
+  // IWYU: ns::NsClass is...*derived_function_tpl_args-i1.h
+  new (ic, ns_ic, UseSecondArg{}) int;
+  // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
+  // IWYU: ns::NsClass is...*derived_function_tpl_args-i1.h
+  new (ic, ns_ic, UseBothArgs{}) int;
 }
 
 /**** IWYU_SUMMARY

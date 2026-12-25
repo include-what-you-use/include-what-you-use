@@ -6211,6 +6211,9 @@ class IwyuAstConsumer
                    dyn_cast<CXXConstructExpr>(calling_expr)) {
       for (const Expr* arg : construct_expr->arguments())
         ret.provided_types.merge(GetProvidedByExpr(arg));
+    } else if (const auto* new_expr = dyn_cast<CXXNewExpr>(calling_expr)) {
+      for (const Expr* arg : new_expr->placement_arguments())
+        ret.provided_types.merge(GetProvidedByExpr(arg));
     }
 
     return ret;
