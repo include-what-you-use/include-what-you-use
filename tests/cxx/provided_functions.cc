@@ -145,6 +145,9 @@ void Test() {
   FnWithMappingWithParams(provided_by_fn);
   // IWYU: FnWithMappingWithoutParams(Indirect) is...*-i1.h
   FnWithMappingWithoutParams(provided_by_fn);
+
+  ProvidingClassWithDtor pcwd;
+  TakeByValueClassWithDtor(pcwd);
 }
 
 /**** IWYU_SUMMARY
@@ -156,7 +159,7 @@ tests/cxx/provided_functions.cc should add these lines:
 tests/cxx/provided_functions.cc should remove these lines:
 
 The full include-list for tests/cxx/provided_functions.cc:
-#include "tests/cxx/provided_functions-direct.h"  // for GetProvided, IndirectDerived, ProvidingAlias, ProvidingUnrelated
+#include "tests/cxx/provided_functions-direct.h"  // for GetProvided, IndirectDerived, ProvidingAlias, ProvidingClassWithDtor, ProvidingUnrelated
 #include "tests/cxx/provided_functions-i1.h"  // for DifferentFileFunction, FnWithMappingWithParams, FnWithMappingWithoutParams
 #include "tests/cxx/provided_functions-i2.h"  // for FnHavingDefArg, Indirect, TakeByValue, TakeIntAndEllipsis, TplFnTakingByForwardingRef, TplFnTakingByRef, TplFnTakingByValue, operator<, operator==, swap
 
