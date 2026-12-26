@@ -68,6 +68,7 @@ using clang::ArrayType;
 using clang::AtomicType;
 using clang::BlockPointerType;
 using clang::BuiltinTemplateDecl;
+using clang::CXXBindTemporaryExpr;
 using clang::CXXConstructExpr;
 using clang::CXXConstructorDecl;
 using clang::CXXDefaultArgExpr;
@@ -1653,6 +1654,8 @@ const Type* GetTypeOf(const Expr* expr) {
     return decl_ref_expr->getDecl()->getType().getTypePtr();
   if (const auto* cast_expr = dyn_cast<ExplicitCastExpr>(expr))
     return cast_expr->getTypeAsWritten().getTypePtr();
+  if (const auto* bind_temp_expr = dyn_cast<CXXBindTemporaryExpr>(expr))
+    return GetTypeOf(bind_temp_expr->getSubExpr());
   if (expr->getStmtClass() == Stmt::StmtClass::CXXConstructExprClass) {
     // Handling of implicit construction (not an explicitly written
     // CXXTemporaryObjectExpr).

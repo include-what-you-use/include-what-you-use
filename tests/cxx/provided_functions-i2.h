@@ -45,3 +45,10 @@ void FnHavingDefArg(int, const Indirect& = ProvidingAlias2{});
 
 void FnWithMappingWithParams(Indirect);
 void FnWithMappingWithoutParams(Indirect);
+
+class ClassWithDtor {
+ public:
+  ~ClassWithDtor();
+};
+
+void TakeByValueClassWithDtor(ClassWithDtor);

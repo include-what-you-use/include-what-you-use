@@ -20,6 +20,9 @@ using ProvidingUnrelated = Unrelated;
 // IWYU: Indirect is...*-i2.h
 struct IndirectDerived : Indirect {};
 
+// IWYU: ClassWithDtor is...*-i2.h
+using ProvidingClassWithDtor = ClassWithDtor;
+
 /**** IWYU_SUMMARY
 
 tests/cxx/provided_functions-direct.h should add these lines:
@@ -29,6 +32,6 @@ tests/cxx/provided_functions-direct.h should remove these lines:
 - #include "tests/cxx/provided_functions-i1.h"  // lines XX-XX
 
 The full include-list for tests/cxx/provided_functions-direct.h:
-#include "tests/cxx/provided_functions-i2.h"  // for Indirect, Unrelated
+#include "tests/cxx/provided_functions-i2.h"  // for ClassWithDtor, Indirect, Unrelated
 
 ***** IWYU_SUMMARY */
