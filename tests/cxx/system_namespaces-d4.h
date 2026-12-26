@@ -11,6 +11,9 @@ namespace __gnu_cxx {
 template <typename, typename>
 class __normal_iterator {
  public:
+  __normal_iterator() {
+  }
+
   int& operator*();
   __normal_iterator& operator++();
 };

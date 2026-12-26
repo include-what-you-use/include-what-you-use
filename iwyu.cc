@@ -1241,12 +1241,11 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
   // MapPrivateDeclToPublicDecl() and MapPrivateTypeToPublicType().
   const Type* MapPrivateDeclToPublicType(const NamedDecl* decl) const {
     const NamedDecl* class_decl = decl;
-    // If we're a member method, then the __normal_iterator or __wrap_iter will
-    // be the parent: __normal_iterator::operator=.  If we're a non-member
+    // Member methods should be ignored in B5 step.  If we're a non-member
     // overloaded operator, then the __normal_iterator will be the
     // first argument: operator==(__normal_iterator<...>& lhs, ...);
-    if (const CXXMethodDecl* method_decl = DynCastFrom(class_decl)) {
-      class_decl = method_decl->getParent();
+    if (!decl || isa<CXXMethodDecl>(decl)) {
+      return nullptr;
     } else if (const FunctionDecl* fn = DynCastFrom(decl)) {
       if (fn->isOverloadedOperator() && fn->getNumParams() >= 1) {
         const Type* firstarg_type = fn->getParamDecl(0)->getType().getTypePtr();

@@ -43,6 +43,9 @@ void TestIterator() {
   // IWYU should not suggest <array> here.
   for (int i : ad)
     ;
+  ArrayDerived::iterator it;
+  it = ad.begin();
+  (void)(it != ad.end());
 }
 
 // Besides ArrayDerived which is fully used, only std::StdClass
