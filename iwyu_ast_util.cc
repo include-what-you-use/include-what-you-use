@@ -1025,44 +1025,6 @@ static map<const Type*, const Type*> GetTplTypeResugarMapForExplicitTplArgs(
   return retval;
 }
 
-// Get the type of an expression while preserving as much type sugar as
-// possible. This was originally designed for use with function argument
-// expressions, and so might not work in a more general context.
-static const Type* GetSugaredTypeOf(const Expr* expr) {
-  // Search the expression subtree for better sugar; stop as soon as a type
-  // different from expr's type is found.
-  struct Visitor : public RecursiveASTVisitor<Visitor> {
-    Visitor(QualType origtype) : sugared(origtype.getLocalUnqualifiedType()) {
-    }
-
-    bool VisitDeclRefExpr(DeclRefExpr* e) {
-      return !CollectSugar(e);
-    }
-
-    bool VisitImplicitCastExpr(ImplicitCastExpr* e) {
-      return !CollectSugar(e->getSubExpr());
-    }
-
-    bool CollectSugar(const Expr* e) {
-      QualType exprtype = e->getType().getLocalUnqualifiedType();
-      if (!exprtype.isNull() && exprtype != sugared) {
-        sugared = exprtype;
-        return true;
-      }
-
-      return false;
-    }
-
-    QualType sugared;
-  };
-
-  // Default to the expr's type.
-  Visitor v(expr->getType());
-  v.TraverseStmt(const_cast<Expr*>(expr));
-
-  return v.sugared.getTypePtr();
-}
-
 static map<const Type*, const Type*> GetDefaultedArgResugarMap(
     const FunctionDecl* decl) {
   map<const Type*, const Type*> res;
@@ -1208,15 +1170,11 @@ TemplateInstantiationData GetTplInstDataForFunction(
   const map<const Type*, const Type*>& desugared_types =
       GetTplTypeResugarMapForFunctionNoCallExpr(decl, start_of_implicit_args);
 
-  // TODO(csilvers): SubstTemplateTypeParms are always desugared,
-  //                 making this less useful than it should be.
-  // TODO(csilvers): if the GetArg(i) expr has an implicit cast
-  //                 under it, take the pre-cast type instead?
   set<const Type*> fn_arg_types;
   for (unsigned i = 0; i < num_args; ++i) {
     if (isa<CXXDefaultArgExpr>(fn_args[i]))
       break;
-    const Type* argtype = GetSugaredTypeOf(fn_args[i]);
+    const Type* argtype = GetTypeOf(fn_args[i]);
     // TODO(csilvers): handle RecordTypes that are a TemplateSpecializationDecl
     InsertAllInto(GetComponentsOfType(argtype), &fn_arg_types);
   }

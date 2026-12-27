@@ -42,6 +42,10 @@ template<typename T> struct TplClass {
   T t;
 };
 
+template <typename>
+// IWYU: IndirectClass needs a declaration
+using IndirectClassPtr = IndirectClass*;
+
 int main() {
   // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
   IndirectClass ic;
@@ -179,6 +183,10 @@ int main() {
   FnWithPtr<ProvidingTypedef>(ic_ptr);
   // IWYU: ProvidingTypedef is...*derived_function_tpl_args-i1.h
   FnWithReference<ProvidingTypedef>(ic);
+
+  // Test that IndirectClass type is not hidden by NsClass.
+  // IWYU: IndirectClass is...*derived_function_tpl_args-i1.h
+  FnWithPtr(IndirectClassPtr<decltype(ns_ic)>{});
 }
 
 /**** IWYU_SUMMARY
