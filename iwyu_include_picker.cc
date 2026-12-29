@@ -1484,11 +1484,14 @@ namespace {
 // Given a map keyed by quoted filepath patterns, return a vector
 // containing the @-regexes among the keys.
 template <typename MapType>
-vector<string> ExtractKeysMarkedAsRegexes(const MapType& m) {
-  vector<string> regex_keys;
+vector<pair<string, IwyuRegex>> ExtractKeysMarkedAsRegexes(RegexDialect dialect,
+                                                           const MapType& m) {
+  vector<pair<string, IwyuRegex>> regex_keys;
   for (const typename MapType::value_type& item : m) {
-    if (StartsWith(item.first, "@"))
-      regex_keys.push_back(item.first);
+    if (StartsWith(item.first, "@")) {
+      regex_keys.emplace_back(
+          item.first, IwyuRegex::Compile(dialect, item.first.substr(1)));
+    }
   }
   return regex_keys;
 }
@@ -1512,34 +1515,30 @@ bool ContainsQuotedInclude(
 // to the map by copying the regex entry and replacing the key with
 // the seen #include.
 void IncludePicker::ExpandRegexes() {
-  // First, get the regex keys.
-  const vector<string> filepath_include_map_regex_keys =
-      ExtractKeysMarkedAsRegexes(filepath_include_map_);
-  const vector<string> friend_to_headers_map_regex_keys =
-      ExtractKeysMarkedAsRegexes(friend_to_headers_map_);
+  // First, get the regexes.
+  const vector<pair<string, IwyuRegex>> filepath_include_map_regex_keys =
+      ExtractKeysMarkedAsRegexes(regex_dialect, filepath_include_map_);
+  const vector<pair<string, IwyuRegex>> friend_to_headers_map_regex_keys =
+      ExtractKeysMarkedAsRegexes(regex_dialect, friend_to_headers_map_);
 
   // Then, go through all #includes to see if they match the regexes,
-  // discarding the identity mappings.  TODO(wan): to improve
-  // performance, don't construct more than one Regex object for each
-  // element in the above vectors.
+  // discarding the identity mappings.
   for (const auto& incmap : quoted_includes_to_quoted_includers_) {
     const string& hdr = incmap.first;
-    for (const string& regex_key : filepath_include_map_regex_keys) {
-      const string regex = regex_key.substr(1);
-      const vector<MappedInclude>& map_to = filepath_include_map_[regex_key];
-      if (RegexMatch(regex_dialect, hdr, regex) &&
-          !ContainsQuotedInclude(map_to, hdr)) {
+    for (const auto& [key, regex] : filepath_include_map_regex_keys) {
+      const vector<MappedInclude>& map_to = filepath_include_map_[key];
+      if (regex.Match(hdr) && !ContainsQuotedInclude(map_to, hdr)) {
         for (const MappedInclude& target : map_to) {
-          filepath_include_map_[hdr].push_back(MappedInclude(
-              RegexReplace(regex_dialect, hdr, regex, target.quoted_include)));
+          filepath_include_map_[hdr].push_back(
+              MappedInclude(regex.Replace(hdr, target.quoted_include)));
         }
         MarkVisibility(&include_visibility_map_, hdr,
-                       include_visibility_map_[regex_key]);
+                       include_visibility_map_[key]);
       }
     }
-    for (const string& regex_key : friend_to_headers_map_regex_keys) {
-      if (RegexMatch(regex_dialect, hdr, regex_key.substr(1))) {
-        InsertAllInto(friend_to_headers_map_[regex_key],
+    for (const auto& [key, regex] : friend_to_headers_map_regex_keys) {
+      if (regex.Match(hdr)) {
+        InsertAllInto(friend_to_headers_map_[key],
                       &friend_to_headers_map_[hdr]);
       }
     }

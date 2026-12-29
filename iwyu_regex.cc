@@ -10,14 +10,17 @@
 #include "iwyu_regex.h"
 
 #include <cstring>
-#include <regex>
+#include <iterator>     // for back_inserter
+#include <type_traits>  // for decay_t
+#include <utility>      // for move
 
 #include "iwyu_port.h"
-#include "iwyu_string_util.h"
 #include "llvm/ADT/StringRef.h"
-#include "llvm/Support/Regex.h"
 
 namespace include_what_you_use {
+
+using llvm::StringRef;
+using std::string;
 
 namespace {
 
@@ -25,17 +28,17 @@ namespace {
 // This is useful to transform from search-inside-string semantics to match-
 // whole-string semantics for regex implementations that don't support the
 // latter.
-std::string Anchored(const std::string& pattern) {
-  const char* prefix = "";
-  const char* suffix = "";
-  if (!StartsWith(pattern, "^")) {
-    prefix = "^";
+string Anchored(StringRef pattern) {
+  string res;
+  res.reserve(pattern.size() + 2);
+  if (!pattern.starts_with('^')) {
+    res.push_back('^');
   }
-  if (!EndsWith(pattern, "$")) {
-    suffix = "$";
+  res.append(pattern.begin(), pattern.end());
+  if (!pattern.ends_with('$')) {
+    res.push_back('$');
   }
-
-  return prefix + pattern + suffix;
+  return res;
 }
 
 }  // anonymous namespace
@@ -51,41 +54,57 @@ bool ParseRegexDialect(const char* str, RegexDialect* dialect) {
   return false;
 }
 
-bool RegexMatch(RegexDialect dialect, const std::string& str,
-                const std::string& pattern) {
+/*static*/
+IwyuRegex IwyuRegex::Compile(RegexDialect dialect, StringRef pattern) {
   switch (dialect) {
     case RegexDialect::LLVM: {
-      // llvm::Regex::match has search semantics; ensure anchored.
-      llvm::Regex r(Anchored(pattern));
-      return r.match(str);
+      return IwyuRegex(llvm::Regex(Anchored(pattern)));
     }
-
     case RegexDialect::ECMAScript: {
-      std::regex r(pattern, std::regex_constants::ECMAScript);
-      return std::regex_match(str, r);
+      return IwyuRegex(
+          std::regex(Anchored(pattern), std::regex_constants::ECMAScript));
     }
   }
   CHECK_UNREACHABLE_("Unexpected regex dialect");
 }
 
-std::string RegexReplace(RegexDialect dialect, const std::string& str,
-                         const std::string& pattern,
-                         const std::string& replacement) {
-  switch (dialect) {
-    case RegexDialect::LLVM: {
-      // llvm::Regex::sub has search semantics; ensure anchored.
-      llvm::Regex r(Anchored(pattern));
-      return r.sub(replacement, str);
-    }
+/*explicit*/
+IwyuRegex::IwyuRegex(EngineType engine) : engine_(std::move(engine)) {
+}
 
-    case RegexDialect::ECMAScript: {
-      // std::regex_replace has search semantics; ensure anchored.
-      std::regex r(Anchored(pattern), std::regex_constants::ECMAScript);
-      return std::regex_replace(str, r, replacement,
-                                std::regex_constants::format_first_only);
-    }
-  }
-  CHECK_UNREACHABLE_("Unexpected regex dialect");
+bool IwyuRegex::Match(StringRef str) const {
+  return std::visit(
+      [&](const auto& r) -> bool {
+        using T = std::decay_t<decltype(r)>;
+        if constexpr (std::is_same_v<T, llvm::Regex>) {
+          return r.match(str);
+        } else if constexpr (std::is_same_v<T, std::regex>) {
+          return std::regex_match(str.begin(), str.end(), r);
+        } else {
+          static_assert(false, "Unexpected regex engine");
+        }
+      },
+      engine_);
+}
+
+string IwyuRegex::Replace(StringRef str, StringRef replacement) const {
+  return std::visit(
+      [&](const auto& r) -> string {
+        using T = std::decay_t<decltype(r)>;
+        if constexpr (std::is_same_v<T, llvm::Regex>) {
+          return r.sub(replacement, str);
+        } else if constexpr (std::is_same_v<T, std::regex>) {
+          string res;
+          res.reserve(str.size() + replacement.size());
+          std::regex_replace(std::back_inserter(res), str.begin(), str.end(), r,
+                             replacement.str(),
+                             std::regex_constants::format_first_only);
+          return res;
+        } else {
+          static_assert(false, "Unexpected regex engine");
+        }
+      },
+      engine_);
 }
 
 }  // namespace include_what_you_use

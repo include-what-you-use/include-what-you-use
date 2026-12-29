@@ -15,7 +15,12 @@
 
 #include "gtest/gtest.h"
 
+#include "llvm/ADT/StringRef.h"
+
 namespace include_what_you_use {
+
+using llvm::StringRef;
+using std::string;
 
 namespace {
 
@@ -45,61 +50,68 @@ TEST(IwyuRegexTest, ParseRegexDialectInvalidOrEmpty) {
 // --- Parameterized RegexMatch/RegexReplace tests ---
 // Tests that behave identically across both dialects.
 
-class RegexDialectTest : public ::testing::TestWithParam<RegexDialect> {};
+class RegexDialectTest : public ::testing::TestWithParam<RegexDialect> {
+ public:
+  IwyuRegex CompileDialect(StringRef pattern) {
+    return IwyuRegex::Compile(GetParam(), pattern);
+  }
+};
 
 TEST_P(RegexDialectTest, MatchExact) {
-  EXPECT_TRUE(RegexMatch(GetParam(), "hello", "hello"));
+  EXPECT_TRUE(CompileDialect("hello").Match("hello"));
 }
 
 TEST_P(RegexDialectTest, MatchNoMatch) {
-  EXPECT_FALSE(RegexMatch(GetParam(), "hello", "world"));
+  EXPECT_FALSE(CompileDialect("world").Match("hello"));
 }
 
 TEST_P(RegexDialectTest, MatchPartialDoesNotMatch) {
-  EXPECT_FALSE(RegexMatch(GetParam(), "hello world", "hello"));
+  EXPECT_FALSE(CompileDialect("hello").Match("hello world"));
 }
 
 TEST_P(RegexDialectTest, MatchWildcard) {
-  EXPECT_TRUE(RegexMatch(GetParam(), "hello world", "hello.*"));
+  EXPECT_TRUE(CompileDialect("hello.*").Match("hello world"));
 }
 
 TEST_P(RegexDialectTest, MatchEmptyPattern) {
-  EXPECT_TRUE(RegexMatch(GetParam(), "", ""));
-  EXPECT_FALSE(RegexMatch(GetParam(), "hello", ""));
+  IwyuRegex regex = CompileDialect("");
+  EXPECT_TRUE(regex.Match(""));
+  EXPECT_FALSE(regex.Match("hello"));
 }
 
 TEST_P(RegexDialectTest, MatchDigits) {
-  EXPECT_TRUE(RegexMatch(GetParam(), "test123", "test[0-9]+"));
-  EXPECT_FALSE(RegexMatch(GetParam(), "test", "test[0-9]+"));
+  IwyuRegex regex = CompileDialect("test[0-9]+");
+  EXPECT_TRUE(regex.Match("test123"));
+  EXPECT_FALSE(regex.Match("test"));
 }
 
 TEST_P(RegexDialectTest, ReplaceExact) {
-  std::string result =
-      RegexReplace(GetParam(), "hello", "hello", "world");
+  string result = CompileDialect("hello").Replace("hello", "world");
   EXPECT_EQ("world", result);
 }
 
 TEST_P(RegexDialectTest, ReplaceNoMatch) {
-  std::string result =
-      RegexReplace(GetParam(), "hello", "xyz", "abc");
+  string result = CompileDialect("xyz").Replace("hello", "abc");
   EXPECT_EQ("hello", result);
 }
 
-INSTANTIATE_TEST_SUITE_P(AllDialects, RegexDialectTest,
+INSTANTIATE_TEST_SUITE_P(AllDialects,
+                         RegexDialectTest,
                          ::testing::Values(RegexDialect::LLVM,
                                            RegexDialect::ECMAScript));
 
 // --- Dialect-specific tests ---
 
 TEST(IwyuRegexTest, RegexReplaceLLVMWithCapture) {
-  std::string result = RegexReplace(RegexDialect::LLVM, "hello world",
-                                    "(hello) (world)", "\\2 \\1");
+  IwyuRegex regex = IwyuRegex::Compile(RegexDialect::LLVM, "(hello) (world)");
+  string result = regex.Replace("hello world", "\\2 \\1");
   EXPECT_EQ("world hello", result);
 }
 
 TEST(IwyuRegexTest, RegexReplaceECMAScriptWithCapture) {
-  std::string result = RegexReplace(RegexDialect::ECMAScript, "hello world",
-                                    "(hello) (world)", "$2 $1");
+  IwyuRegex regex =
+      IwyuRegex::Compile(RegexDialect::ECMAScript, "(hello) (world)");
+  string result = regex.Replace("hello world", "$2 $1");
   EXPECT_EQ("world hello", result);
 }
 
@@ -110,8 +122,10 @@ TEST(IwyuRegexTest, RegexReplaceECMAScriptWithCapture) {
 
 TEST(IwyuRegexTest, ECMAScriptNegativeLookahead) {
   // Match "foo" not followed by "bar".
-  EXPECT_TRUE(RegexMatch(RegexDialect::ECMAScript, "foobaz", "foo(?!bar).*"));
-  EXPECT_FALSE(RegexMatch(RegexDialect::ECMAScript, "foobar", "foo(?!bar).*"));
+  IwyuRegex regex =
+      IwyuRegex::Compile(RegexDialect::ECMAScript, "foo(?!bar).*");
+  EXPECT_TRUE(regex.Match("foobaz"));
+  EXPECT_FALSE(regex.Match("foobar"));
 }
 
 }  // namespace
