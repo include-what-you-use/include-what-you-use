@@ -10,7 +10,15 @@
 #ifndef INCLUDE_WHAT_YOU_USE_IWYU_REGEX_H_
 #define INCLUDE_WHAT_YOU_USE_IWYU_REGEX_H_
 
+#include <regex>
 #include <string>
+#include <variant>
+
+#include "llvm/Support/Regex.h"
+
+namespace llvm {
+class StringRef;
+}
 
 namespace include_what_you_use {
 
@@ -19,15 +27,34 @@ enum class RegexDialect { LLVM = 0, ECMAScript = 1 };
 // Parse dialect string to enum.
 bool ParseRegexDialect(const char* str, RegexDialect* dialect);
 
-// Returns true if str matches regular expression pattern for the given dialect.
-bool RegexMatch(RegexDialect dialect, const std::string& str,
-                const std::string& pattern);
+// A sum type wrapper over extensible regex dialects with uniform full-match and
+// replacement semantics.
+class IwyuRegex {
+ public:
+  // Returns a compiled regular expression for dialect.
+  static IwyuRegex Compile(RegexDialect dialect, llvm::StringRef pattern);
 
-// Returns input string with the first match of pattern replaced, for the given
-// regex dialect.
-std::string RegexReplace(RegexDialect dialect, const std::string& str,
-                         const std::string& pattern,
-                         const std::string& replacement);
+  ~IwyuRegex() = default;
+  IwyuRegex(IwyuRegex&&) = default;
+  IwyuRegex& operator=(IwyuRegex&&) = default;
+  // No need for copy semantics yet, so disable until we have no choice.
+  IwyuRegex(const IwyuRegex&) = delete;
+  IwyuRegex& operator=(const IwyuRegex&) = delete;
+
+  // Returns true if str matches regular expression pattern. Uses full-match
+  // semantics.
+  bool Match(llvm::StringRef str) const;
+
+  // Returns input string with the first match of pattern replaced. Uses
+  // full-match semantics.
+  std::string Replace(llvm::StringRef str, llvm::StringRef replacement) const;
+
+ private:
+  using EngineType = std::variant<llvm::Regex, std::regex>;
+  explicit IwyuRegex(EngineType engine);
+
+  EngineType engine_;
+};
 
 }  // namespace include_what_you_use
 
