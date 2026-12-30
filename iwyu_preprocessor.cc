@@ -1137,6 +1137,38 @@ IwyuFileInfo* IwyuPreprocessorInfo::FileInfoFor(
   return const_cast<IwyuFileInfo*>(FindInMap(&iwyu_file_info_map_, file));
 }
 
+// Appends file to sorted_files, after its associated headers.
+static void AppendInAnalysisOrder(IwyuFileInfo* file,
+                                  set<IwyuFileInfo*>* seen_files,
+                                  vector<IwyuFileInfo*>* sorted_files) {
+  if (!seen_files->insert(file).second) {
+    // Seen but not added yet: this is a cycle.
+    if (!ContainsValue(*sorted_files, file)) {
+      VERRS(0) << "warning: " << GetFilePath(file->file_entry())
+               << " and its associated headers form a cycle\n";
+    }
+    return;
+  }
+  for (IwyuFileInfo* associated : file->associated_headers())
+    AppendInAnalysisOrder(associated, seen_files, sorted_files);
+  sorted_files->push_back(file);
+}
+
+vector<IwyuFileInfo*> IwyuPreprocessorInfo::FileInfosInAnalysisOrder() const {
+  set<IwyuFileInfo*> seen_files;
+  vector<IwyuFileInfo*> sorted_files;
+  for (OptionalFileEntryRef file : files_to_report_iwyu_violations_for_) {
+    IwyuFileInfo* file_info = FileInfoFor(file);
+    CHECK_(file_info);
+    if (file != main_file_)
+      AppendInAnalysisOrder(file_info, &seen_files, &sorted_files);
+  }
+  IwyuFileInfo* main_file_info = FileInfoFor(main_file_);
+  CHECK_(main_file_info);
+  AppendInAnalysisOrder(main_file_info, &seen_files, &sorted_files);
+  return sorted_files;
+}
+
 bool IwyuPreprocessorInfo::PublicHeaderIntendsToProvide(
     OptionalFileEntryRef public_header, OptionalFileEntryRef other_file) const {
   if (const set<OptionalFileEntryRef>* provides =
