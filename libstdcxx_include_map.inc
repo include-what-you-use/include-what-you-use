@@ -6,6 +6,7 @@
 { "<bits/atomic_word.h>", kPrivate, "<ext/atomicity.h>", kPublic },
 { "<bits/cxxabi_init_exception.h>", kPrivate, "<cxxabi.h>", kPublic },
 { "<bits/exception.h>", kPrivate, "<exception>", kPublic },
+{ "<bits/ranges_util.h>", kPrivate, "<algorithm>", kPublic },
 { "<debug/bitset>", kPrivate, "<bitset>", kPublic },
 { "<debug/deque>", kPrivate, "<deque>", kPublic },
 { "<debug/forward_list>", kPrivate, "<forward_list>", kPublic },
