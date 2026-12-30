@@ -16,3 +16,13 @@
     Method()
 #define DOT_METHOD .Method()
 #define IC_DOT ic.
+
+template <typename T>
+struct Wrapper {
+  T value;
+};
+
+Wrapper<IndirectClass> GetWrappedProvidedIndirectClass();
+
+using WrappedIndirectClassProviding = Wrapper<IndirectClass>;
+using WrappedIndirectClassProvidingRef = Wrapper<IndirectClass>&;

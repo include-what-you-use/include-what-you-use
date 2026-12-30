@@ -3625,6 +3625,19 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       // complete, but the pointed-to types may be not.
       if (!compiler()->getLangOpts().CPlusPlus)
         return {GetCanonicalType(member_expr->getType().getTypePtr())};
+
+      // Collect types provided by the base expression to avoid reporting
+      // IndirectClass in cases like this:
+      //
+      // typedef std::pair<IndirectClass, int> ProvidingTypedef;
+      // std::pair<IndirectClass, int> FnProvidingReturnType();
+      //
+      // int i1 = ProvidingTypedef{}.first.a;
+      // int i2 = FnProvidingReturnType().first.a;
+      const Expr* base = member_expr->getBase();
+      return Union(GetProvidedByExpr(base),
+                   GetProvidedTypeComponents(
+                       RemovePointersAndReferencesAsWritten(GetTypeOf(base))));
     }
     return set<const Type*>{};
   }

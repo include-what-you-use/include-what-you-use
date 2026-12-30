@@ -183,12 +183,37 @@ namespace ns {
 using ::IndirectClassPtr;
 }
 
+using WrappedIndirectClassNonProviding = Wrapper<IndirectClass>;
+using WrappedIndirectClassNonProvidingRef = Wrapper<IndirectClass>&;
+
 void Fn() {
   // IndirectClass is hidden by a pointer and (at least) two levels of sugar.
   // IWYU: IndirectClass is...*indirect.h
   MemberExprInside<ns::IndirectClassPtr>();
   // IWYU: IndirectClass is...*indirect.h
   MemberExprWithDerefInside<IndirectClassPtr>();
+
+  GetWrappedProvidedIndirectClass().value.Method();
+  extern WrappedIndirectClassNonProviding wicnp;
+  extern WrappedIndirectClassProviding wicp;
+  extern WrappedIndirectClassNonProvidingRef wicnpr1;
+  extern WrappedIndirectClassProvidingRef wicpr1;
+  extern WrappedIndirectClassNonProviding& wicnpr2;
+  extern WrappedIndirectClassProviding& wicpr2;
+  extern WrappedIndirectClassNonProviding* wicnpp;
+  extern WrappedIndirectClassProviding* wicpp;
+  // IWYU: IndirectClass is...*indirect.h
+  wicnp.value.Method();
+  wicp.value.Method();
+  // IWYU: IndirectClass is...*indirect.h
+  wicnpr1.value.Method();
+  wicpr1.value.Method();
+  // IWYU: IndirectClass is...*indirect.h
+  wicnpr2.value.Method();
+  wicpr2.value.Method();
+  // IWYU: IndirectClass is...*indirect.h
+  wicnpp->value.Method();
+  wicpp->value.Method();
 }
 
 /**** IWYU_SUMMARY
@@ -202,6 +227,6 @@ tests/cxx/member_expr.cc should remove these lines:
 
 The full include-list for tests/cxx/member_expr.cc:
 #include "tests/cxx/indirect.h"  // for IndirectClass, IndirectTemplate
-#include "tests/cxx/member_expr-d1.h"  // for CALL_METHOD, DOT_METHOD, IC, IC_CALL_METHOD, IC_CALL_METHOD_MULTILINE, IC_DOT
+#include "tests/cxx/member_expr-d1.h"  // for CALL_METHOD, DOT_METHOD, GetWrappedProvidedIndirectClass, IC, IC_CALL_METHOD, IC_CALL_METHOD_MULTILINE, IC_DOT, WrappedIndirectClassProviding, WrappedIndirectClassProvidingRef, Wrapper
 
 ***** IWYU_SUMMARY */
