@@ -63,6 +63,13 @@ EXPLICIT_MAPPINGS = {
     "debug/vector": "vector",
 }
 
+# The curated private-to-public mappings are added unconditionally when a human
+# knows better than the script.
+CURATED_PUBLIC_MAPPINGS = {
+    # ranges_util.h has a @headername, but it only mentions <ranges>
+    "bits/ranges_util.h": "algorithm",
+}
+
 class Header:
     """ Carries information about a single libstdc++ header. """
     def __init__(self, includename, has_headername, includes):
@@ -204,6 +211,10 @@ def main(rootdirs, lang, verbose):
             public_mappings[private] = {override}
         else:
             public_mappings[private] = public
+
+    # Add any curated mappings.
+    for private, public in CURATED_PUBLIC_MAPPINGS.items():
+        public_mappings.setdefault(private, set()).add(public)
 
     # Keep only unambiguous mappings.
     public_mappings = {k: v for k, v in public_mappings.items() if len(v) == 1}
