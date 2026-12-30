@@ -42,13 +42,11 @@ import sys
 import textwrap
 
 
-OUTPUT_HEADER = """
+OUTPUT_HEADER = f"""
 GNU libstdc++ mappings generated with:
-
-%s
-
+{" ".join(sys.argv)}
 Do not edit!
-"""
+""".strip()
 
 IGNORE_HEADERS = frozenset((
     # These internal headers are just textual includes to generate
@@ -114,60 +112,34 @@ class Header:
         return False
 
 
-def shell_wrap(argv, width):
-    """ Wrap a shell command to width with proper line continuation chars
-    (assumes no quoted arguments with spaces).
-    """
-    # Remove 2 chars for potential line continuation.
-    width -= 2
-
-    # Wrap the command text as a single paragraph.
-    command_text = " ".join(argv)
-    wrapped = textwrap.wrap(command_text, width=width, break_long_words=False,
-                            break_on_hyphens=False, initial_indent="",
-                            subsequent_indent="    ")
-
-    # Add line continuation for all lines except last.
-    wrapped = [line + " \\" for line in wrapped[:-1]] + [wrapped[-1]]
-    return "\n".join(wrapped)
-
-
 def output_header(comment_prefix):
     """Return a header comment containing the exact command invocation, wrapped
     to column width and commented with a prefix of choice.
     """
-    # Comment prefix will occupy character(s) + one space.
-    width = 80 - len(comment_prefix) + 1
-
-    # Write the argv into the header, nicely wrapped.
-    hdrtext = OUTPUT_HEADER.strip() % shell_wrap(sys.argv, width)
-
     def prefix(line):
         """ Prefix each line with comment chars (and space if non-empty) """
         if not line:
             return comment_prefix
         return comment_prefix + " " + line
 
-    hdrlines = [prefix(line) for line in hdrtext.splitlines()]
+    hdrlines = [prefix(line) for line in OUTPUT_HEADER.splitlines()]
     return "\n".join(hdrlines)
 
 
 def write_cxx_mappings(public_mappings, private_mappings):
-    """ Write out mappings as C++ for pasting into iwyu_include_picker.cc. """
+    """ Write out mappings as C++ for IncludeMapEntry initialization. """
     print(output_header("//"))
-    print("const IncludeMapEntry libstdcpp_include_map[] = {")
-    print("  // Private-to-public #include mappings.")
+    print("// Private-to-public #include mappings.")
     for map_from, mapping_list in sorted(public_mappings.items()):
         for map_to in sorted(mapping_list):
-            print("  { \"<%s>\", kPrivate, \"<%s>\", kPublic }," %
+            print("{ \"<%s>\", kPrivate, \"<%s>\", kPublic }," %
                   (map_from, map_to))
 
-    print("  // Private-to-private #include mappings.")
+    print("// Private-to-private #include mappings.")
     for map_from, mapping_list in sorted(private_mappings.items()):
         for map_to in sorted(mapping_list):
-            print("  { \"<%s>\", kPrivate, \"<%s>\", kPrivate }," %
+            print("{ \"<%s>\", kPrivate, \"<%s>\", kPrivate }," %
                   (map_from, map_to))
-    print("};")
 
 
 def write_imp_mappings(public_mappings, private_mappings):

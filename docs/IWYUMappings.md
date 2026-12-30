@@ -277,12 +277,11 @@ refreshing internal mappings is:
 $ mapgen/iwyu-mapgen-libstdcxx.py --lang=c++ \
     /usr/include/c++/11 \
     /usr/include/x86_64-linux-gnu/c++/11 \
-    > libstdcxx_11.cc
+    > libstdcxx_include_map.inc
 ```
 
-The C++ mappings declarations are generated into a temporary file,
-`libstdcxx_11.cc`, and can be copy/pasted from there into
-`iwyu_include_picker.cc` to replace the `libstdcpp_include_map` table.
+The C++ mapping declarations are generated into a `.inc` file, which is included
+into the `libstdcpp_include_map` definition in `iwyu_include_picker.cc`.
 
 There are two placeholders above:
 
