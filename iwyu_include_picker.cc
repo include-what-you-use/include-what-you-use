@@ -292,7 +292,6 @@ const SymbolMapEntry libc_symbol_map[] = {
   // doesn't discover them.  Until I figure out a better way, I just
   // add them in by hand as I discover them.
   { "EOF", UseKind::Full, "<stdio.h>", kPublic },
-  { "FILE", UseKind::Full, "<stdio.h>", kPublic },
   { "IBSHIFT", UseKind::Full, "<asm/termbits.h>", kPublic },
   { "MAP_POPULATE", UseKind::Full, "<sys/mman.h>", kPublic },
   { "MAP_POPULATE", UseKind::Full, "<linux/mman.h>", kPublic },
