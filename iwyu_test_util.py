@@ -436,7 +436,7 @@ def _GetExpectedSummaries(files):
     fh.close()
 
   # Get rid of blank lines at the beginning and end of the each summary.
-  for loc in expected_summaries:
+  for loc in expected_summaries.keys():
     while expected_summaries[loc] and expected_summaries[loc][-1] == '\n':
       expected_summaries[loc].pop()
     while expected_summaries[loc] and expected_summaries[loc][0] == '\n':

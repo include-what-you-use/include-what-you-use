@@ -2084,14 +2084,14 @@ def _DecoratedMoveSpanLines(iwyu_record, file_lines, move_span_lines, flags):
     # reorder span inside the same namespace we can fit into.
     if kind == _FORWARD_DECLARE_KIND:
       namespace_reorder_spans = _GetNamespaceLevelReorderSpans(file_lines)
-      for namespace_prefix, possible_reorder_span in namespace_reorder_spans:
-        if (namespace_prefix and possible_reorder_span and
-            firstline.line.startswith(namespace_prefix)):
+      for ns_prefix, possible_reorder_span in namespace_reorder_spans.keys():
+        if (ns_prefix and possible_reorder_span and
+            firstline.line.startswith(ns_prefix)):
           # Great, we can go into this reorder_span.  We also need to
           # modify all-lines because this line doesn't need the
           # namespace prefix anymore.  Make sure we can do that before
           # succeeding.
-          new_firstline = _RemoveNamespacePrefix(firstline.line, namespace_prefix)
+          new_firstline = _RemoveNamespacePrefix(firstline.line, ns_prefix)
           if new_firstline:
             assert all_lines[first_contentful_line] == firstline.line
             all_lines[first_contentful_line] = new_firstline
