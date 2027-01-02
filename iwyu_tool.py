@@ -518,7 +518,7 @@ def main(compilation_db_path, source_files, exclude, verbose, formatter, jobs,
         compilation_db_path = os.path.realpath(compilation_db_path)
         with open(compilation_db_path, 'r') as fileobj:
             compilation_db = json_load_tolerant(fileobj)
-    except IOError as why:
+    except OSError as why:
         print('error: failed to parse compilation database: %s' % why,
               file=sys.stderr)
         return 1

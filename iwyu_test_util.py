@@ -201,9 +201,9 @@ def SetIwyuPath(iwyu_path):
 
 
 def _GetIwyuPath():
-  """Returns the path to IWYU or raises IOError if it cannot be found."""
+  """Returns the path to IWYU or raises OSError if it cannot be found."""
   if not _IWYU_PATH:
-    raise IOError('\'include-what-you-use\' not found in PATH')
+    raise OSError('\'include-what-you-use\' not found in PATH')
   return _IWYU_PATH
 
 

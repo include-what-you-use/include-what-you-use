@@ -226,7 +226,7 @@ class PythonFile(File):
         r'##===--- ([a-z0-9_.-]+) -[A-Za-z0-9_.,/# -{}]+===##')
 
     def __init__(self, filename):
-        super(PythonFile, self).__init__(filename)
+        super().__init__(filename)
 
 
 class CxxFile(File):
@@ -237,7 +237,7 @@ class CxxFile(File):
         r'//===--- ([a-z0-9_.-]+) -[A-Za-z0-9_.,/# -{}]+ [-* C+]+===//')
 
     def __init__(self, filename):
-        super(CxxFile, self).__init__(filename)
+        super().__init__(filename)
 
 
 def main(filenames, add_if_missing):
