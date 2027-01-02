@@ -80,6 +80,22 @@ def cache(fn):
   return functools.lru_cache(maxsize=None)(fn)
 
 
+def bind(fn, arg):
+  """ Return a nullary predicate capturing fn and arg by value.
+  Loop-local lambdas in callers late-bind loop variables by reference, so
+  attempting to map a sequence of values to a sequence of functions using inline
+  lambdas will produce the last iteration's function for every output.
+  """
+  return lambda: fn(arg)
+
+
+def bind_negate(fn, arg):
+  """ Return a nullary predicate evaluating to not fn(arg). See bind for
+  rationale.
+  """
+  return lambda: not fn(arg)
+
+
 class Features:
   """ Implements feature support functions for prerequisites and
       expected failures. """
@@ -624,9 +640,9 @@ def _ParsePrerequisites(cc_file):
                           (cc_file, lineno, directive, feature))
 
       if directive == 'REQUIRES':
-        prerequisite = lambda arg=value: feature_pred(arg)
+        prerequisite = bind(feature_pred, value)
       elif directive == 'UNSUPPORTED':
-        prerequisite = lambda arg=value: not feature_pred(arg)
+        prerequisite = bind_negate(feature_pred, value)
       else:
         assert False, ('_IWYU_TEST_PREREQ_RE should not have matched: %s' %
                        directive)
@@ -670,7 +686,7 @@ def _ParseExpectedFailures(cc_file):
           raise SyntaxError('%s:%s IWYU_XFAIL: unsupported feature: %s' %
                             (cc_file, lineno, feature))
 
-        condition = lambda arg=value: feature_cond(arg)
+        condition = bind(feature_cond, value)
 
       conditions.append(condition)
     return conditions
