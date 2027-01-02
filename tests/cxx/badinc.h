@@ -74,6 +74,9 @@ class H_Pimpl {
 // IWYU: I2_Struct is...*badinc-i2.h
 class H_Pimpl_ExplicitCtor {
  public:
+  // IWYU: I2_Class is...*badinc-i2.h
+  // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
+  // IWYU: I2_Struct is...*badinc-i2.h
   H_Pimpl_ExplicitCtor() : i2_impl_explicit_ctor_() { }
  private:
   H_ScopedPtr<Cc_Class> cc_impl_;
@@ -85,6 +88,9 @@ class H_Pimpl_ExplicitCtor {
 
 class H_Pimpl_ExplicitCtorDtor {
  public:
+  // IWYU: I2_Class is...*badinc-i2.h
+  // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
+  // IWYU: I2_Struct is...*badinc-i2.h
   H_Pimpl_ExplicitCtorDtor() : i2_impl_explicit_ctor_() { }
   ~H_Pimpl_ExplicitCtorDtor();
  private:
