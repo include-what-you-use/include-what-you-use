@@ -16,10 +16,8 @@ Map headers that either start with an underscore or are architecture-specific.
 import argparse
 import json
 import sys
-
 from operator import itemgetter
 from pathlib import Path
-
 
 PATTERN_MAPPINGS = {}
 

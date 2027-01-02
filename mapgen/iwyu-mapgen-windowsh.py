@@ -14,12 +14,12 @@
 Collects all headers included by Windows.h and remaps all of them to it.
 """
 
+import argparse
+import json
 import re
 import sys
-import json
-import argparse
-from pathlib import Path
 from collections.abc import Generator
+from pathlib import Path
 
 IF_RE = re.compile(r"#\s*if")
 ENDIF_RE = re.compile(r"#\s*endif")

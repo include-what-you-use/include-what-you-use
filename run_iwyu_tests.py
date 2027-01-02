@@ -16,11 +16,12 @@ __author__ = 'dsturtevant@google.com (Dean Sturtevant)'
 import argparse
 import glob
 import os
+import posixpath
 import re
 import sys
 import unittest
-import posixpath
 from fnmatch import fnmatch
+
 import iwyu_test_util
 
 

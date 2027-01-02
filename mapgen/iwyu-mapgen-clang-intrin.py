@@ -20,13 +20,12 @@ directive which points to the public header:
 
 Scan over all intrinsics headers, match the #error messages and build mappings.
 """
-import sys
+import argparse
+import glob
+import json
 import os
 import re
-import glob
-import argparse
-import json
-
+import sys
 
 # In addition to the static patterns in the intrinsics headers, there are also
 # some known public-to-public mappings where public headers are interchangeable.

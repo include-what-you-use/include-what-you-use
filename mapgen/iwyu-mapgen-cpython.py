@@ -16,13 +16,12 @@ header: Python.h.
 
 Simply collect all included header names and map them all to Python.h.
 """
+import argparse
+import fnmatch
+import json
 import os
 import re
 import sys
-import json
-import argparse
-import fnmatch
-
 
 INCLUDE_RE = re.compile(r'#\s*include\s+"([^"]+)"')
 

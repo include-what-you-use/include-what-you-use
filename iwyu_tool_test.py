@@ -8,13 +8,14 @@
 # License. See LICENSE.TXT for details.
 #
 ##===----------------------------------------------------------------------===##
+import inspect
+import json
 import os
+import random
 import sys
 import time
-import json
-import random
-import inspect
 import unittest
+
 import iwyu_tool
 
 try:

@@ -58,8 +58,8 @@ up.  Then we're done!
 
 __author__ = 'csilvers@google.com (Craig Silverstein)'
 
-import difflib
 import argparse
+import difflib
 import os
 import re
 import sys
