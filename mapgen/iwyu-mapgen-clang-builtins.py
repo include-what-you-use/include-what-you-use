@@ -18,13 +18,12 @@ related only by filename so that '__$public_$purpose.h' maps to '$public.h'.
 Generate private-to-public mappings for double-underscore-prefixed names based
 on this naming convention.
 """
-import sys
+import argparse
+import glob
+import json
 import os
 import re
-import glob
-import argparse
-import json
-
+import sys
 
 IGNORED_DUNDER_PREFIXES = [
     # __clang prefix used for various proprietary and intrinsic support headers.

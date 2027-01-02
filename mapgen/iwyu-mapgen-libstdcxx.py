@@ -40,7 +40,6 @@ import os
 import re
 import sys
 
-
 OUTPUT_HEADER = f"""
 GNU libstdc++ mappings generated with:
 {" ".join(sys.argv)}

@@ -24,8 +24,10 @@ except ImportError:
 
 import re
 import sys
+
 # I use unittest instead of googletest to ease opensourcing.
 import unittest
+
 import fix_includes
 
 

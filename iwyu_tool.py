@@ -28,17 +28,16 @@ Example usage with CMake:
 
 See iwyu_tool.py -h for more details on command-line arguments.
 """
+import argparse
+import json
 import os
 import re
-import sys
-import json
-import time
 import shlex
 import shutil
-import argparse
-import tempfile
 import subprocess
-
+import sys
+import tempfile
+import time
 
 CORRECT_RE = re.compile(r'^\((.*?) has correct #includes/fwd-decls\)$')
 SHOULD_ADD_RE = re.compile(r'^(.*?) should add these lines:$')

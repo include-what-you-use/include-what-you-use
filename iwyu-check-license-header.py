@@ -9,11 +9,10 @@
 #
 ##===----------------------------------------------------------------------===##
 
-import sys
+import argparse
 import os
 import re
-import argparse
-
+import sys
 
 # This is used in selected functions to calculate the maximum length of filename
 # and filler dashes. Not otherwise useful.
