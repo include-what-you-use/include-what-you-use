@@ -16,7 +16,6 @@ __author__ = 'wan@google.com (Zhanyong Wan)'
 
 import difflib
 import functools
-import operator
 import os
 import re
 import shlex

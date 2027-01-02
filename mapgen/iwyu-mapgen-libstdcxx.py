@@ -39,7 +39,6 @@ import json
 import os
 import re
 import sys
-import textwrap
 
 
 OUTPUT_HEADER = f"""
