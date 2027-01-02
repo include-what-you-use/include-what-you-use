@@ -488,7 +488,7 @@ def json_load_tolerant(fileobj):
     text = fileobj.read()
     try:
         return json.loads(text)
-    except json.JSONDecodeError as err:
+    except json.JSONDecodeError:
         repaired = _strip_trailing_commas(text)
         if repaired == text:
             # No trailing commas found; re-raise the original error.
