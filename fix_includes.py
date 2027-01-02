@@ -1661,11 +1661,8 @@ def _IsMainCUInclude(line_info, filename):
   if canonical_file in (canonical_include, canonical_include2):
     return True
   # Rule 2:
-  if (line_info.is_first_line_of_this_type and
-      os.path.basename(canonical_file) == os.path.basename(canonical_include)):
-    return True
-
-  return False
+  return (line_info.is_first_line_of_this_type and
+          os.path.basename(canonical_file) == os.path.basename(canonical_include))
 
 
 def _GetPathRoot(path):

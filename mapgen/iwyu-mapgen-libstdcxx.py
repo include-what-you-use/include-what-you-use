@@ -111,10 +111,7 @@ class Header:
         # All headers immediately under bits/ are private.
         dirpath = os.path.dirname(self.includename)
         lastdir = os.path.basename(dirpath)
-        if lastdir == "bits":
-            return True
-
-        return False
+        return lastdir == "bits"
 
 
 def output_header(comment_prefix):
