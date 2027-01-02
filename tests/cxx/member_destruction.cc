@@ -47,6 +47,48 @@ struct S2 {
   SmartPtr<IndirectClass, S2> sp;
 };
 
+// The implicitly generated ctor would still require member type destructor
+// instantiation due to C++14 [class.base.init]p10. The complete type is
+// desirable.
+// IWYU: IndirectClass is...*indirect.h
+struct S3 {
+  ~S3();
+  // IWYU: IndirectClass needs a declaration
+  SmartPtr<IndirectClass, S3> sp;
+};
+
+// The ctor and dtor are to be defined in an implementation file. The complete
+// type is not necessary here.
+struct S4 {
+  S4();
+  ~S4();
+  // IWYU: IndirectClass needs a declaration
+  SmartPtr<IndirectClass, S4> sp;
+};
+
+// The complete type is required in non-delegating constructors (see
+// C++14 [class.base.init]p10).
+struct S5 {
+  // IWYU: IndirectClass is...*indirect.h
+  S5() {
+  }
+  // IWYU: IndirectClass is...*indirect.h
+  S5(int) {
+  }
+  S5(char*);
+  S5(char* p, int) : S5(p) {
+  }
+  // IWYU: IndirectClass is...*indirect.h
+  S5(int*) : sp() {
+  }
+  // TODO: IWYU: IndirectClass is...*indirect.h
+  S5(float*) : sp{} {
+  }
+  ~S5();
+  // IWYU: IndirectClass needs a declaration
+  SmartPtr<IndirectClass, S5> sp;
+};
+
 /**** IWYU_SUMMARY
 
 tests/cxx/member_destruction.cc should add these lines:

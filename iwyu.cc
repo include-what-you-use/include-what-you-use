@@ -776,13 +776,8 @@ class BaseAstVisitor : public RecursiveASTVisitor<Derived> {
 
     // When creating a local variable or a temporary, but not a pointer, the
     // constructor is also responsible for destruction (which happens
-    // implicitly when the variable goes out of scope).  Only when initializing
-    // a field of a class does the constructor not have to worry
-    // about destruction.  It turns out it's easier to check for that.
-    bool will_call_implicit_destructor_on_leaving_scope =
-        !IsCXXConstructExprInInitializer(current_ast_node()) &&
-        !IsCXXConstructExprInNewExpr(current_ast_node());
-    if (will_call_implicit_destructor_on_leaving_scope) {
+    // implicitly when the variable goes out of scope).
+    if (!IsCXXConstructExprInNewExpr(current_ast_node())) {
       if (const CXXDestructorDecl* dtor_decl = GetSiblingDestructorFor(expr)) {
         if (!this->getDerived().TraverseImplicitDestructorCall(
                 const_cast<CXXDestructorDecl*>(dtor_decl), GetTypeOf(expr)))

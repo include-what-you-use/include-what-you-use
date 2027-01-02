@@ -47,6 +47,7 @@ class IndirectClass;
 using NonProviding = Tpl<IndirectClass>;
 using NonProvidingTplUsingInDtor = TplUsingInDtor<IndirectClass>;
 
+// IWYU: IndirectClass is...*indirect.h
 struct Struct {
   // IWYU: IndirectClass is...*indirect.h
   ~Struct() = default;

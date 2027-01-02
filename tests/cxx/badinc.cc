@@ -219,6 +219,8 @@ template<class T> class Cc_TypenameTemplateStruct {
 class Cc_Subclass : public I2_ThisClassIsOnlySubclassed {
  public:
   // IWYU: I1_MemberPtr is...*badinc-i1.h
+  // IWYU: I2_Class is...*badinc-i2.h
+  // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
   Cc_Subclass() : ptr_(&I1_MemberPtr::a), scoped_ptr_() {
     // IWYU: I1_MemberPtr is...*badinc-i1.h
     I1_MemberPtr m;
@@ -241,6 +243,7 @@ class MultipleInheritanceSubclass : public I2_ThisClassIsOnlySubclassed,
                                     virtual I2_Class {
  public:
   // IWYU: I2_Class is...*badinc-i2.h
+  // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
   // IWYU: I2_Struct is...*badinc-i2.h
   // IWYU: I2_MACRO is...*badinc-i2.h
   MultipleInheritanceSubclass() : I2_Class(I2_Struct().a + I2_MACRO) { }
@@ -406,6 +409,8 @@ struct Cc_ImplicitInitializerStruct {
 // IWYU: I2_Class is...*badinc-i2.h
 // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
 struct Cc_ImplicitDestructorStruct {
+  // IWYU: I2_Class is...*badinc-i2.h
+  // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
   Cc_ImplicitDestructorStruct() : sp() { }
   // IWYU: I2_Class needs a declaration
   H_ScopedPtr<I2_Class> sp;
@@ -1543,6 +1548,7 @@ int main() {
       // IWYU: I1_TemplateClass is...*badinc-i1.h
       // IWYU: I2_Class needs a declaration
       // IWYU: I2_Class is...*badinc-i2.h
+      // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
       = new I1_TemplateClass<I2_Class, I1_Struct>;
   // IWYU: I1_TemplateClass is...*badinc-i1.h
   // IWYU: I2_Class needs a declaration
@@ -1553,6 +1559,7 @@ int main() {
       // IWYU: I1_TemplateClass is...*badinc-i1.h
       // IWYU: I2_Class needs a declaration
       // IWYU: I2_Class is...*badinc-i2.h
+      // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
       // IWYU: kI1ConstInt is...*badinc-i1.h
       = new I1_TemplateClass<I2_Class, I1_Struct>[kI1ConstInt];
   // IWYU: I1_TemplateClass is...*badinc-i1.h
@@ -1563,6 +1570,7 @@ int main() {
       // IWYU: I1_TemplateClass is...*badinc-i1.h
       // IWYU: I2_Class needs a declaration
       // IWYU: I2_Class is...*badinc-i2.h
+      // IWYU: I2_Class::~I2_Class() is...*badinc-i2-inl.h
       // IWYU: I1_Union is...*badinc-i1.h
       = new I1_TemplateClass<I2_Class, I1_Struct>(i1_union);
   // IWYU: I1_Class needs a declaration
