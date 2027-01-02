@@ -238,7 +238,7 @@ def find_include_what_you_use():
 IWYU_EXECUTABLE = find_include_what_you_use()
 
 
-class Process(object):
+class Process:
     """ Manages an IWYU process in flight """
     def __init__(self, proc, outfile):
         self.proc = proc
@@ -284,7 +284,7 @@ KNOWN_COMPILER_WRAPPERS=frozenset([
 ])
 
 
-class Invocation(object):
+class Invocation:
     """ Holds arguments of an IWYU invocation. """
     def __init__(self, command, cwd):
         self.command = command
