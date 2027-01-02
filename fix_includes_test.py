@@ -125,7 +125,7 @@ class FixIncludesBase(unittest.TestCase):
       self.before_map[filename] = before_contents
       self.expected_after_map[filename] = expected_after_contents
 
-  def ProcessAndTest(self, iwyu_output, cmdline_files=None, unedited_files=[],
+  def ProcessAndTest(self, iwyu_output, cmdline_files=None, unedited_files=None,
                      expected_num_modified_files=None, cwd=None):
     """For all files mentioned in iwyu_output, compare expected and actual.
 
@@ -142,6 +142,7 @@ class FixIncludesBase(unittest.TestCase):
        cwd: working directory passed to ProcessIWYUOutput, used to normalize
           paths in cmdline_files. If None, no normalization occurs.
     """
+    unedited_files = unedited_files or []
     filenames = re.findall(r'^(\S+) should add these lines:', iwyu_output, re.M)
     if not filenames:    # This is the other possible starting-line
       filenames = re.findall(r'^\((\S+) has correct #includes/fwd-decls\)',
