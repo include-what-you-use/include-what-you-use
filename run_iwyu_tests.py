@@ -133,7 +133,7 @@ def RunTestFile(cc_file):
     # https://mesonbuild.com/Unit-tests.html#skipped-tests-and-hard-errors
     print('Skipped %s: %s' % (cc_file, e))
     return 77
-  except AssertionError as e:
+  except AssertionError:
     if xfail:
       print('%s: Expected failure' % cc_file)
       return 0
