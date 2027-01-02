@@ -19,8 +19,6 @@ import os
 import re
 import sys
 import unittest
-import logging
-logging.basicConfig(level=logging.INFO)
 import posixpath
 from fnmatch import fnmatch
 import iwyu_test_util
@@ -41,7 +39,7 @@ def Partition(l, delimiter):
 
 
 def TestIwyuOnRelevantFiles(filename):
-  logging.info('Testing iwyu on %s', filename)
+  print('Testing iwyu on %s' % filename, file=sys.stderr)
   # Split full/path/to/foo.cc into full/path/to/foo and .cc.
   (all_but_extension, extension) = os.path.splitext(filename)
   (dirname, basename) = os.path.split(all_but_extension)
