@@ -120,6 +120,11 @@ class IwyuPreprocessorInfo : public clang::PPCallbacks,
   // Be careful if using this method in threaded contexts.
   IwyuFileInfo* FileInfoFor(clang::OptionalFileEntryRef file) const;
 
+  // Returns the files to report violations for, in the order to analyze them.
+  // A file inherits the desired #includes of its associated headers, so the
+  // associated headers come first.  In a cycle, the order is arbitrary.
+  vector<IwyuFileInfo*> FileInfosInAnalysisOrder() const;
+
   // For every file we've seen (that is, that we've #included),
   // returns what files it 'intends' to provide full type information
   // for.  The motivation is that a file like <vector> #includes

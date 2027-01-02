@@ -640,7 +640,7 @@ IwyuFileInfo::IwyuFileInfo(OptionalFileEntryRef this_file,
       desired_includes_have_been_calculated_(false) {
 }
 
-void IwyuFileInfo::AddAssociatedHeader(const IwyuFileInfo* other) {
+void IwyuFileInfo::AddAssociatedHeader(IwyuFileInfo* other) {
   VERRS(6) << "Adding " << GetFilePath(other->file_)
            << " as associated header for " << GetFilePath(file_) << "\n";
   associated_headers_.insert(other);
@@ -2452,6 +2452,19 @@ void IwyuFileInfo::ResolvePendingAnalysis() {
       }
     }
   }
+}
+
+bool IwyuFileInfo::DependsOn(const IwyuFileInfo* other,
+                             set<const IwyuFileInfo*>* seen_files) const {
+  if (this == other)
+    return true;
+  if (!seen_files->insert(this).second)
+    return false;
+  for (const IwyuFileInfo* associated : associated_headers_) {
+    if (associated->DependsOn(other, seen_files))
+      return true;
+  }
+  return false;
 }
 
 size_t IwyuFileInfo::CalculateAndReportIwyuViolations() {

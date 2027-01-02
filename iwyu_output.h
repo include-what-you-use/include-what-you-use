@@ -269,7 +269,10 @@ class IwyuFileInfo {
   // associated headers.  Examples: vector has bits/stl_vector.h as an
   // associated header; foo.cc has foo.h and foo-inl.h as associated
   // headers.
-  void AddAssociatedHeader(const IwyuFileInfo* other);
+  void AddAssociatedHeader(IwyuFileInfo* other);
+  const set<IwyuFileInfo*>& associated_headers() const {
+    return associated_headers_;
+  }
 
   // Use these to register an iwyu declaration: either an #include,
   // a forward-declaration or a using-declaration.
@@ -383,11 +386,21 @@ class IwyuFileInfo {
 
   set<string> AssociatedDesiredIncludes() const {
     set<string> associated_desired_includes;
-    for (const IwyuFileInfo* associated : associated_headers_)
-      InsertAllInto(associated->desired_includes(),
-                    &associated_desired_includes);
+    for (const IwyuFileInfo* associated : associated_headers_) {
+      // In a cycle, no file can rely on the others, whatever their order.
+      set<const IwyuFileInfo*> seen_files;
+      if (!associated->DependsOn(this, &seen_files)) {
+        InsertAllInto(associated->desired_includes(),
+                      &associated_desired_includes);
+      }
+    }
     return associated_desired_includes;
   }
+
+  // Returns true if 'other' is this file, one of its associated headers, one of
+  // their associated headers, etc.
+  bool DependsOn(const IwyuFileInfo* other,
+                 set<const IwyuFileInfo*>* seen_files) const;
 
   // Populates uses with full data, including is_iwyu_violation_.
   void CalculateIwyuViolations(vector<OneUse>* uses);
@@ -413,7 +426,7 @@ class IwyuFileInfo {
   // associated_headers_ are the files 'associated' with this file: if
   // this file is foo.cc, associated_headers_ are the IwyuFileInfo's for
   // foo.h and foo-inl.h, if present.
-  set<const IwyuFileInfo*> associated_headers_;
+  set<IwyuFileInfo*> associated_headers_;
 
   // Holds all the uses that are reported.
   vector<OneUse> symbol_uses_;

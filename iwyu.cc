@@ -5147,21 +5147,9 @@ class IwyuAstConsumer
       preprocessor_info().FileInfoFor(file)->ResolvePendingAnalysis();
     }
 
-    // We have to calculate the .h files before the .cc file, since
-    // the .cc file inherits #includes from the .h files, and we
-    // need to figure out what those #includes are going to be.
     size_t num_edits = 0;
-    OptionalFileEntryRef const main_file = preprocessor_info().main_file();
-    for (OptionalFileEntryRef file : *files_to_report_iwyu_violations_for) {
-      if (file == main_file)
-        continue;
-      CHECK_(preprocessor_info().FileInfoFor(file));
-      num_edits += preprocessor_info().FileInfoFor(file)
-          ->CalculateAndReportIwyuViolations();
-    }
-    CHECK_(preprocessor_info().FileInfoFor(main_file));
-    num_edits += preprocessor_info().FileInfoFor(main_file)
-        ->CalculateAndReportIwyuViolations();
+    for (IwyuFileInfo* file : preprocessor_info().FileInfosInAnalysisOrder())
+      num_edits += file->CalculateAndReportIwyuViolations();
 
     int exit_code = EXIT_SUCCESS;
     if (GlobalFlags().exit_code_always) {
