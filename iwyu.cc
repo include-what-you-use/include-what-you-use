@@ -5214,11 +5214,10 @@ class IwyuAstConsumer
           return true;
         }
 
-        if (CXXConstructorDecl* ctor = sema.LookupDefaultConstructor(decl)) {
+        if (CXXConstructorDecl* ctor = sema.LookupDefaultConstructor(decl))
           may_need_definition.insert(ctor);
-        } else if (CXXDestructorDecl* dtor = sema.LookupDestructor(decl)) {
+        if (CXXDestructorDecl* dtor = sema.LookupDestructor(decl))
           may_need_definition.insert(dtor);
-        }
 
         return true;
       }
