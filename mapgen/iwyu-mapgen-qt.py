@@ -69,7 +69,7 @@ QOBJECT_SYMBOLS = [
 ]
 
 
-class QtHeader(object):
+class QtHeader:
     """ Carry data associated with a Qt header """
     def __init__(self, headername):
         self.headername = headername

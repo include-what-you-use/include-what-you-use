@@ -30,7 +30,7 @@ import unittest
 import fix_includes
 
 
-class FakeFlags(object):
+class FakeFlags:
   def __init__(self):
     self.blank_lines = False
     self.comments = True
