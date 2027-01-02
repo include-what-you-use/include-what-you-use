@@ -175,7 +175,7 @@ if __name__ == '__main__':
   (runner_args, unittest_args) = parser.parse_known_args(unittest_args)
 
   if runner_args.run_test_file:
-    exit(RunTestFile(runner_args.run_test_file))
+    sys.exit(RunTestFile(runner_args.run_test_file))
 
   RegisterTestSuite('c', 'tests/c', patterns=['*.c'])
   RegisterTestSuite('cxx', 'tests/cxx', patterns=['*.cc'])
@@ -185,8 +185,8 @@ if __name__ == '__main__':
     RegisterTestSuite(suite, 'tests/' + suite, patterns=['*.c', '*.cc'])
 
   if runner_args.list_tests:
-    exit(PrintLoadedTests())
+    sys.exit(PrintLoadedTests())
   elif runner_args.list_test_files:
-    exit(PrintLoadedTestsAndFiles())
+    sys.exit(PrintLoadedTestsAndFiles())
 
   unittest.main(argv=unittest_args)

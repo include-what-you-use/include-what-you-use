@@ -1650,7 +1650,7 @@ def _IsMainCUInclude(line_info, filename):
   # First, normalize the includee by getting rid of -inl.h and .h
   # suffixes (for the #include) and the "'s around the #include line.
   canonical_include = re.sub(r'(-inl\.h|\.h|\.hpp)$', '',
-                             line_info.key.replace('"', ''), flags=re.I)
+                             line_info.key.replace('"', ''), flags=re.IGNORECASE)
   # Then normalize includer by stripping extension and Google's test suffixes.
   canonical_file, _ = os.path.splitext(filename)
   canonical_file = re.sub(r'(_unittest|_regtest|_test)$', '', canonical_file)

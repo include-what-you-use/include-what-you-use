@@ -143,10 +143,10 @@ class FixIncludesBase(unittest.TestCase):
           paths in cmdline_files. If None, no normalization occurs.
     """
     unedited_files = unedited_files or []
-    filenames = re.findall(r'^(\S+) should add these lines:', iwyu_output, re.M)
+    filenames = re.findall(r'^(\S+) should add these lines:', iwyu_output, re.MULTILINE)
     if not filenames:    # This is the other possible starting-line
       filenames = re.findall(r'^\((\S+) has correct #includes/fwd-decls\)',
-                             iwyu_output, re.M)
+                             iwyu_output, re.MULTILINE)
 
     expected_after = []
     for filename in fix_includes.OrderedSet(filenames):  # uniquify
