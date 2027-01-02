@@ -28,7 +28,6 @@ Example usage with CMake:
 
 See iwyu_tool.py -h for more details on command-line arguments.
 """
-from __future__ import print_function
 import os
 import re
 import sys

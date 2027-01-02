@@ -9,7 +9,6 @@
 #
 ##===----------------------------------------------------------------------===##
 
-from __future__ import print_function
 
 """Update files with the 'correct' #include and forward-declare lines.
 

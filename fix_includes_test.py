@@ -9,7 +9,6 @@
 #
 ##===----------------------------------------------------------------------===##
 
-from __future__ import print_function
 
 """Test for fix_includes.py
 
