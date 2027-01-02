@@ -424,9 +424,7 @@ def execute(invocations, verbose, formatter, jobs, max_load_average=0):
 
         if max_load_average > 0:
             one_min_load_average, _, _ = os.getloadavg()
-            load_capacity = max_load_average - one_min_load_average
-            if load_capacity < 0:
-                load_capacity = 0
+            load_capacity = max(0, (max_load_average - one_min_load_average))
             if load_capacity < capacity:
                 capacity = int(load_capacity)
                 if not capacity and not pending:
