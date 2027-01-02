@@ -833,17 +833,17 @@ def _CalculateLineTypesAndKeys(file_lines, iwyu_record):
 
 def _PreviousNondeletedLine(file_lines, line_number):
   """Returns the line number of the previous not-deleted line, or None."""
-  for line_number in range(line_number - 1, -1, -1):
-    if not file_lines[line_number].deleted:
-      return line_number
+  for line_no in range(line_number - 1, -1, -1):
+    if not file_lines[line_no].deleted:
+      return line_no
   return None
 
 
 def _NextNondeletedLine(file_lines, line_number):
   """Returns the line number of the next not-deleted line, or None."""
-  for line_number in range(line_number + 1, len(file_lines)):
-    if not file_lines[line_number].deleted:
-      return line_number
+  for line_no in range(line_number + 1, len(file_lines)):
+    if not file_lines[line_no].deleted:
+      return line_no
   return None
 
 
