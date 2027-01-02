@@ -26,7 +26,6 @@ import re
 import glob
 import argparse
 import json
-import textwrap
 
 
 # In addition to the static patterns in the intrinsics headers, there are also
