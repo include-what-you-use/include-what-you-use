@@ -140,16 +140,13 @@ def is_subpath_of(path, parent):
 def is_msvc_driver(compile_command):
     """ Return True if compile_command matches an MSVC CL-style driver. """
     compile_command = normcase(compile_command)
-
-    if compile_command.endswith('cl.exe'):
+    cl_suffixes = (
         # Native MSVC compiler or clang-cl.exe
-        return True
-
-    if compile_command.endswith('clang-cl'):
+        'cl.exe',
         # Cross clang-cl on non-Windows
-        return True
-
-    return False
+        'clang-cl',
+    )
+    return compile_command.endswith(cl_suffixes)
 
 
 def win_split(cmdline):
