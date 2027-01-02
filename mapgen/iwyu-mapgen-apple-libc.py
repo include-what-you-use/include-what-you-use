@@ -87,7 +87,7 @@ def main(dir, verbose):
 
     mappings.sort(key=itemgetter(0))
 
-    print(f'# Generated using {' '.join(sys.argv)}')
+    print(f'# Generated using {" ".join(sys.argv)}')
     print('[')
     for mapping in mappings:
         print(end='    ')
